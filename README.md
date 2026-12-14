@@ -1,5 +1,9 @@
 # LSK Fire Twin
 
+**[Launch the English demo](https://lll142857.github.io/lsk-fire-twin/)** · [中文在线演示](https://lll142857.github.io/lsk-fire-twin/zh.html)
+
+The simulation opens at 59.5 seconds. Select **067 reroute** to watch a simulated LED change direction. The demo uses archived data and has no connection to real fire safety equipment.
+
 一层火灾疏散数字孪生研究原型，提供中文和英文界面。用 LSK 的 IFC 几何、FDS 火场、人员轨迹和虚拟测点，比较原联算结果与浏览器里的灯控建议。整楼用于定位，联算只覆盖 1F。**仅用于仿真研究和课堂演示，不能用于现场疏散、消防控制或验收。**
 
 ![F01 联动控制台](docs/console.png)
@@ -57,4 +61,13 @@ npm test
 
 已有 Chrome 时可用环境变量 `CHROME_PATH` 指定浏览器可执行文件，跳过浏览器安装。导入原始交付包为可选步骤，执行 `python scripts/import_archive.py <LSK_F01_Twin_Full目录>` 会覆盖 `data/` 中的派生文件。本仓库不含 FDS 求解器、原始 IFC、求解重启文件和组员 PPT。
 
-包含楼层几何与设备点位，仓库按私有协作设计。发布前请核对数据分享范围。
+## GitHub Pages
+
+推送到 `main` 后，GitHub Actions 会重新构建并发布 `pages/`。网站首页默认英文，`zh.html` 为中文版。在线版按需加载烟雾数据，离线版仍可双击打开。要在本机预览在线版，先完成上面的构建，再运行以下命令。
+
+```sh
+python scripts/build_pages.py
+python -m http.server 8000 --bind 127.0.0.1 --directory pages
+```
+
+本仓库和演示站点均为公开访问。新增楼层几何、设备点位或模拟数据前请核对分享范围。
