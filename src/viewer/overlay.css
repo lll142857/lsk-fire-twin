@@ -1,0 +1,33 @@
+#facade{z-index:1;pointer-events:none}
+#ghost{z-index:2;pointer-events:none}
+#marks3{z-index:3;pointer-events:none}
+#stage{isolation:isolate}
+@media(min-width:681px){#theatre #location{background:#061523bd;border-radius:6px;padding:6px 10px;top:12px;left:12px}}
+#accessHud{position:absolute;left:17px;bottom:51px;z-index:4;color:#d7e9f9;font-size:12px;max-width:calc(100% - 32px)}
+#accessRow,#doorCard{border:1px solid #34546b;background:#07192bf2;border-radius:8px;box-shadow:0 3px 14px #0003}
+#accessRow{width:fit-content;display:flex;gap:8px;align-items:center;padding:5px 9px}
+#accessRow input{accent-color:#4be4d1;cursor:pointer;margin:0}
+#accessRow button,#doorCard button{font-size:12px;padding:3px 5px;gap:5px;color:#d3e8fb}
+#accessRow button:hover,#doorCard button:hover{background:#24445c}
+#doorCard{padding:10px 12px;margin-bottom:6px;width:285px;max-width:100%}
+#doorCard .opline{gap:7px;margin:0 0 7px}
+#doorCard .opline:last-child{margin:0}
+#doorCard select,#sensorScope{font-size:12px;color:#cde7fc;border:1px solid #30516a;border-radius:6px;background:#0e273d;padding:4px}
+#doorCard select{flex:1;min-width:0}
+#doorCard small{display:block;max-width:260px;line-height:1.5;color:#a5c6dd;white-space:normal}
+#doorEvents{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+#doorEvents span{background:#132f43;padding:4px 6px;border-radius:4px;font:12px Consolas}
+#sensorScope{max-width:150px}
+#floorTools:has(#sensorScope:not([hidden])){flex-wrap:wrap;max-width:calc(100% - 30px)}
+#advMeasures [data-sid]{cursor:pointer}
+#advMeasures [data-sid]:hover,#advMeasures [data-sid].picked{background:#22425b}
+#ops #alertSource{font-size:11.5px;color:#a7d7ee;border:1px solid #40617a;padding:3px 6px;border-radius:5px}
+#ops #alertSource:hover{background:#22425c}
+#incident.alarm #alertSource{color:#ffcfaa;border-color:#965637}
+#dialog .logentry{width:100%;display:flex;align-items:center;gap:12px;border-bottom:1px solid #2c4357;text-align:left;padding:11px 5px;font-size:14px}
+#dialog .logentry b{color:#77e7e8;min-width:72px}
+#dialog .logentry span{flex:1}
+#dialog .logentry:hover{background:#1c364e}
+#ops #pinTip{line-height:1.55;max-width:265px}
+@media(max-width:1160px){#accessHud{bottom:78px}#floorTools{gap:5px}#sensorScope{max-width:125px}}
+@media(max-width:680px){#accessHud{bottom:36px;left:9px}#accessRow{padding:3px 5px}#accessRow button{font-size:11px}#doorCard{padding:7px 8px}#floorTools{max-width:95%;flex-wrap:wrap;justify-content:flex-end}#sensorScope{max-width:117px}#theatre:has(#doorCard:not([hidden])) #floorTools{display:none}}

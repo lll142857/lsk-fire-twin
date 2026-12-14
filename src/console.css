@@ -1,0 +1,116 @@
+#ops {grid-template-rows:65px 1fr 87px}
+.opnav {gap:clamp(0px, .75vw,15px)}
+.opnav button {font-size:14px;padding-inline:9px}
+.opactions {gap:3px}
+#systemBtn,#locale {font-size:13px;color:#afd0e0}
+#locale {border:1px solid #355165;padding:3px 7px;border-radius:5px;text-decoration:none;white-space:nowrap}
+#locale:hover {color:white}
+.pair {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.experiment {grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) clamp(342px,26vw,410px);gap:12px}
+.experiment #theatre {min-height:442px}
+#labMetrics,#labRail .unit,#labLinks {border-radius:11px;border:1px solid #284056;background:#0e1d2c}
+#labMetrics {grid-area:2/1;display:grid;grid-template-columns:1.3fr 1.5fr 1fr 1fr 1fr;padding:13px 0}
+#labMetrics div {padding:0 1.5vw;display:grid;gap:2px}
+#labMetrics div+div {border-left:1px solid #284056}
+#labMetrics b {font:600 25px/1.2 Consolas,monospace;white-space:nowrap}
+#labMetrics small {font-size:14px;font-weight:400;color:#85a4bb}
+#labRail,#labMetrics {font-size:13px;color:#a4bfd3}
+#labRail {grid-area:1/2/3/3;display:grid;grid-template-rows:1fr 1.08fr 1.3fr auto;gap:10px;min-width:0}
+#labRail .unit {padding:13px 16px;display:flex;flex-direction:column;gap:7px;justify-content:space-around}
+#labRail .gateway {background:linear-gradient(115deg,#0f303c,#0e2030);border-color:#28565e}
+#labRail b {color:#e1f0fd;font-weight:600}
+#labRail .unit>.pair:first-child b {font-size:16px}
+#labRail .bad,#labRail [aria-pressed=true] {color:#ff9587;background:#432831;border-color:#8f4a46}
+#phaseBadge,#receipt {font:600 13px Consolas,monospace;color:#6aead8}
+#phaseBadge {padding:4px 8px;background:#16484d;border-radius:5px;letter-spacing:1px}
+#steps,#blocks,#faults,#labLinks {display:flex;gap:6px}
+#steps span {flex:1;text-align:center;border-top:3px solid #36536b;padding-top:4px;font-size:12px}
+#steps .passed {border-color:#50dece;color:#8df8e1}
+#labRail button,#hub button {font-size:13px;color:#b5cddd;padding:5px 10px}
+#labRail #case67,#hub #train,#hub #exportFrame,#labRail #abort {color:#83e8df;border:1px solid #285a61;background:#113541}
+#labRail #clearLab {padding:0;color:#7ee6da}
+#labRail #abort[aria-pressed=true] {background:#4e3032;color:#ffcbaf}
+#segment {flex:1;padding:4px 8px;font:14px Consolas,monospace}
+#compared,#labRail small,#proxyNote,#ledCaption {font-size:12px;color:#9cbbce}
+#output b {font-size:15px}
+#ledStrip {display:grid;grid-template-columns:repeat(33,1fr);gap:3px;padding:3px 0}
+#labRail #ledStrip button {height:10px;border-radius:2px;background:var(--led);padding:0;opacity:.81}
+#labRail #ledStrip button:hover,#labRail #ledStrip button.chosen {outline:2px solid #ffcf62;outline-offset:1px;opacity:1}
+#blocks button,#faults button {flex:1;border:1px solid #30495c;background:#15283a}
+#labLinks {padding:4px}
+#labLinks button {flex:1;color:#77dbd7;font-weight:600}
+#labLinks button+button {border-left:1px solid #254359}
+#hub {background:#0a1928;width:min(980px,95vw);border:1px solid #39566c;padding:18px 25px;max-height:94dvh}
+#hub::backdrop {background:#020a14b8;backdrop-filter:blur(5px)}
+#hub>.pair b {font:600 15px Consolas;color:#7ee9df;letter-spacing:2px}
+#hubTabs {border-bottom:1px solid #294156;display:flex;gap:22px;margin-bottom:16px}
+#hubTabs button {font-weight:600;font-size:16px;padding:12px 2px;border-radius:0}
+#hubTabs .active {background:none;border-bottom:2px solid #50dece;color:#6de9d8}
+#hubPage {max-height:calc(94dvh - 154px);overflow:auto;padding-right:5px}
+#hubPage p,.hubHint {font-size:13px;color:#99b4c9;line-height:1.7}
+.hubHint {padding-bottom:15px}
+.layers {display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:14px}
+.layer {background:#102337;padding:15px;border:1px solid #284559;border-radius:10px;display:grid;gap:13px}
+.layer p {margin:5px 0;display:flex;justify-content:space-between;gap:5px;align-items:center}
+.layer strong {color:#d8eeff;text-align:right}
+.layer b {font-size:16px}
+.layer em {color:#63e3d5;font:600 15px Consolas;margin-right:8px}
+.layers .layer button {justify-self:start;padding:4px 0;color:#76d9d2}
+.layer1 {background:#10303c;border-color:#32827d}
+.layer4,.layer5 {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.layer4 div,.layer5 div {font-size:13px;color:#b7cddd}
+#hub table {width:100%;border-collapse:collapse;font-size:13px}
+#hub td,#hub th {padding:9px;border-bottom:1px solid #284156;text-align:left;overflow-wrap:anywhere}
+#hub table .chosen {color:#69eada;background:#10333f}
+#hub pre {background:#0e2539;color:#9be7df;padding:16px;line-height:1.7;overflow:auto;border-radius:8px}
+#sampleTime {width:99%;accent-color:#66dbc9;margin:12px 0}
+#plot svg {width:100%;fill:#94b4ca;font:13px Consolas}
+#sampleLabel {color:#ffcf79}
+@media(max-height:840px) {
+ #ops {grid-template-rows:55px 1fr 75px}
+ #labRail {gap:7px;grid-template-rows:auto auto auto auto}
+ #labRail .unit {padding:9px 13px;gap:5px}
+ #labRail button {padding-block:4px}
+ #labMetrics {padding-block:9px}
+ #labMetrics b {font-size:21px}
+}
+@media(max-width:1250px){
+ .ophead {padding:0 12px}
+ .opnav {gap:0}
+ .opnav button {font-size:13px;padding-inline:7px}
+ .opbrand {font-size:16px;gap:6px}
+ .opactions button {padding:5px}
+ #labMetrics div {padding:0 10px}
+}
+@media(max-width:1120px){
+ .ophead {flex-wrap:wrap;padding:6px 12px 0}
+ #ops {grid-template-rows:auto 1fr 76px}
+ .opnav {order:3;width:100%;height:41px;overflow:auto;justify-content:flex-start;gap:10px}
+ .opnav button {padding-inline:8px}
+ #labMetrics b {font-size:19px}
+ #labMetrics small {font-size:11px}
+ #labMetrics {font-size:12px}
+ .experiment #location small {display:none}
+ .experiment #location strong {font-size:15px}
+}
+@media(max-width:900px){
+ #labRail {order:5;margin:0 9px 14px;grid-template-rows:auto}
+ #labMetrics {order:4;margin:0 9px 10px}
+ .experiment #theatre {min-height:355px}
+ #floorTools {max-width:95%;flex-wrap:wrap}
+ .layer4,.layer5 {flex-wrap:wrap}
+ .layers {grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .opnav {gap:3px}
+ .opbrand small,#opFull,#systemBtn i,#labMetrics small {display:none}
+ .opbrand {font-size:14px}
+ #labMetrics {grid-template-columns:1.25fr 1.4fr 1fr 1fr 1fr;font-size:11px}
+ #labMetrics div {padding:0 5px;text-align:center}
+ #labMetrics b {font-size:17px}
+ #hub {padding:10px}
+ #hubTabs {gap:12px}
+ #hubTabs button {font-size:14px}
+ #hub td,#hub th {padding:6px 3px;font-size:11px}
+ #sampleCount,#jobState {font-size:12px}
+}

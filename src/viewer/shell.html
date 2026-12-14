@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>LSK · 楼宇消防数字孪生</title><style>/*CSS*/
+/*SCENE_STYLE*/</style></head>
+<body class="dispatch">
+<!--OPERATIONS-->
+<header><button id="returnOps">‹ 联动演示</button>
+<div class="brand"><svg width="36" height="38" viewBox="0 0 36 38"><path fill="#48dcd0" d="M1 10 18 1l17 9-17 9z"/><path fill="#259dad" d="M1 14l17 9 17-9v5l-17 9-17-9z"/><path fill="#4271ac" d="M1 23l17 9 17-9v5l-17 9-17-9z"/><path fill="#102935" d="M10 10l8-4 8 4-8 4z"/></svg><div>疏散数字孪生<small>LSK　/　EVACUATION TWIN</small></div></div>
+<nav><button data-tab="0" class="chosen"><i data-icon="grid"></i>孪生总览</button><button data-tab="1"><i data-icon="bulb"></i>灯控决策</button><button data-tab="2"><i data-icon="person"></i>人员追踪</button><button data-tab="3"><i data-icon="chart"></i>对比分析</button></nav>
+<div class="actions"><span class="offline"><b></b>仿真回放</span><button id="export" class="outline"><i data-icon="download"></i><span>导出</span></button><button id="help" title="使用说明" aria-label="使用说明"><i data-icon="help"></i></button><button id="full" title="切换全屏" aria-label="切换全屏"><i data-icon="full"></i></button></div>
+</header>
+<main>
+<div class="toolbar"><div class="site"><b>1F</b><strong id="levelName">一层模型</strong><span class="divider"></span><i data-icon="fire"></i><span>1003 北侧连廊起火</span></div>
+<div class="tools"><div class="seg" id="dimension"><button id="flatBtn" aria-pressed="false" title="二维平面">2D</button><button id="solidBtn" aria-pressed="true" class="chosen" title="三维轴测"><i data-icon="cube"></i>3D</button></div><div class="seg" id="layers"><button data-layer="-1">平面</button><button data-layer="0" class="chosen">CO 浓度</button><button data-layer="1">温度</button><button data-layer="2">能见度</button></div>
+<div class="popwrap"><button id="options" class="outline"><i data-icon="layers"></i>图层<i data-icon="down"></i></button><div id="menu" hidden>
+<b>显示内容</b><div id="opts"></div><label>火场前瞻<select id="lead" aria-label="火场前瞻"><option value="0">当前</option><option value="10">+10 s</option><option value="30">+30 s</option><option value="60">+60 s</option></select></label></div></div>
+<button id="reset" class="outline" title="全层复位"><i data-icon="fit"></i>全层</button></div></div>
+<section id="modelbar" aria-label="三维视角与材质">
+<div class="row3 controls3"><div class="seg" id="dragmode"><button id="orbitTool" class="chosen" aria-pressed="true"><i data-icon="orbit"></i>旋转</button><button id="panTool" aria-pressed="false"><i data-icon="move"></i>平移</button></div>
+<button id="tour" title="自动环绕观察，时间轴独立控制" aria-pressed="false"><i data-icon="refresh"></i>环视</button>
+<select id="viewPreset" aria-label="相机视角"><option value="iso">轴测全景</option><option value="high">高位俯瞰</option><option value="hall">东侧灯带</option><option value="flame">火源连廊</option><option value="gate">E4 门区</option><option value="free" disabled>自由视角</option></select></div>
+<div class="row3 material"><label for="glass">墙体透明度</label><input id="glass" type="range" min="0" max="100" value="88"><output id="opacityOut" for="glass">88%</output><label><input id="edges" type="checkbox" checked>线框</label><label><input id="desks" type="checkbox" checked>座椅</label></div>
+<div class="row3 material haze3"><label title="按两组独立的 FDS 烟炱体数据回放"><input id="smokeOn" type="checkbox" checked>三维烟雾</label><label for="mist">透明度</label><input type="range" id="mist" min="0" max="100" value="60" aria-label="烟雾透明度"><output id="mistOut" for="mist">60%</output></div>
+</section>
+<div id="workspace">
+<div class="maps" id="maps"></div>
+<aside id="inspect" class="card" hidden></aside>
+</div>
+<div class="mapstrip"><div id="legend"></div><div class="hint" id="hint">滚轮缩放　拖动平移　点击人员或灯带查看详情</div></div>
+<section class="card" id="probe" hidden></section>
+<section class="card timeline" id="timeline">
+<div class="transport"><button id="start" title="回到起火时刻" aria-label="回到起火时刻"><i data-icon="start"></i></button><button id="back" title="后退 0.5 秒" aria-label="后退 0.5 秒"><i data-icon="back"></i></button><button id="play" title="播放或暂停（空格）" aria-label="播放或暂停"><i data-icon="play"></i></button><button id="step" title="前进 0.5 秒" aria-label="前进 0.5 秒"><i data-icon="step"></i></button>
+<select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select></div>
+<div class="clock"><input id="time" type="number" min="0" max="444.08" step="0.01" value="100.00" aria-label="火灾经过秒数" title="输入秒数后按回车"><span>s</span><small id="phase"></small></div>
+<div class="track"><div id="ticks"></div><input type="range" id="seek" aria-label="回放时间轴" min="0" max="444.08" step=".01" value="100"><div id="marks"></div></div>
+<select id="jump" aria-label="关键时刻"><option value="">关键时刻</option><option value="0">0 s　起火</option><option value="22">22 s　灯带预警</option><option value="25">25 s　人员起步</option><option value="74.74">74.74 s　首次入区</option><option value="100">100 s　通道分流</option><option value="240.5">240.5 s　804 号</option><option value="283.7">283.70 s　有 LED 完成</option><option value="444.08">444.08 s　无 LED 完成</option></select>
+</section>
+<div id="metrics"></div>
+<div id="analysis" hidden></div>
+<footer><span>LSK　/　F01　·　火场与人员双向联算　·　每组 1,000 人</span><span>以到达本层楼梯入口计为完成　·　研究回放，仅供仿真分析</span></footer>
+</main>
+<dialog id="dialog"><div class="dialogtop"><h2 id="dtitle"></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div><div id="dcontent"></div></dialog>
+<div id="tip" hidden></div><div id="toast" hidden></div>
+<div id="loading"><div class="spinner"></div><strong id="loadtext">正在加载楼层与双组轨迹</strong><small>本地数据 · 无需联网</small></div>
+<script src="./payload.js"></script>
+<script src="./soot.js"></script>
+<script>/*CODE*/</script>
+</body></html>

@@ -1,0 +1,20 @@
+<aside id="sensorRail" hidden>
+ <div class="opcard" id="station">
+  <div class="opline"><b>1F 虚拟传感器</b><button id="sensorInfo">采样说明</button><button id="netClose">返回联动</button></div>
+  <div id="networkTabs" role="group" aria-label="监测网络"><button data-family="A">壁挂空气</button><button data-family="S">吸顶烟感</button><button data-family="P">顶部人流</button></div>
+  <div id="sensorTotals"></div>
+  <div class="opline"><select id="sensorPick" aria-label="选择传感器"></select><button id="pinLocate">定位</button><button id="pinFit">全层</button></div>
+  <div class="opline"><small id="sensorCoord"></small><span id="stateName"></span></div>
+  <div id="deviceLine"></div>
+  <div id="sensorReadings"></div>
+  <div id="measureClock"></div>
+  <div class="opline"><select id="traceKind" aria-label="选择趋势指标"></select><small id="traceRange"></small></div>
+  <canvas id="nodeTrace"></canvas>
+  <div class="opline"><small id="nodeMeta"></small><button id="nodeCSV">导出时序</button></div>
+ </div>
+ <div class="opcard" id="stationList">
+  <div class="opline"><input id="nodeQuery" placeholder="编号 / 房间 / 出口" type="search" aria-label="查找传感器"><select id="nodeFilter" aria-label="筛选传感器状态"></select></div>
+  <div class="nodeLine"><span id="resultCount"></span><span id="metricHead"></span><span>状态</span></div>
+  <div id="nodeList"></div>
+ </div>
+</aside>

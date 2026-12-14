@@ -1,0 +1,26 @@
+#dimension{border-color:#35536a;background:#0d1c2b}#dimension button{padding:4px 13px;font-weight:650}#dimension .chosen{background:#204352;color:#71f7e1;box-shadow:inset 0 0 0 1px #317372}#dimension i svg{width:16px;height:16px}
+#modelbar,.row3,.material label{display:flex;align-items:center}
+#modelbar{gap:14px;justify-content:space-between;background:linear-gradient(100deg,#112030,#101b29);border:1px solid #24374a;border-radius:10px;margin:0 0 12px;padding:7px 12px;font-size:13px}
+.row3{gap:10px}#modelbar .seg{padding:2px;background:#0b1420}#modelbar button{font-size:12px;padding:4px 10px}#modelbar select{padding:5px 6px;font-size:12px}#modelbar input{accent-color:var(--cyan);cursor:pointer}#tour[aria-pressed=true]{color:var(--cyan);background:#1a3b47}#glass{width:clamp(86px,10vw,165px);height:5px}#opacityOut{color:#70eadc;font:600 14px Consolas,monospace;width:40px}.material label{gap:4px;color:#b5ccde;cursor:pointer;white-space:nowrap}.material input[type=checkbox]{width:14px;height:14px}
+.solid .viewport{background:#07121f;isolation:isolate}
+.solid .viewport:after{pointer-events:none;content:'';position:absolute;inset:0;box-shadow:inset 0 0 38px #020a162b}
+.solid .maptools,.solid .scale,.solid .stamp{z-index:2}.solid .scale{color:#87acc9}.solid .stamp{color:#9ec6df;border:1px solid #244054}
+.solid .maptools button:hover{color:#78ffed}.solid .maptools{background:#0d1e2dcc;border-color:#2e485d}
+.solid .greenKey{color:#5afca2}
+@media(min-width:1150px) and (max-height:870px){.solid:not(.analysing) header{height:58px}.solid .toolbar{min-height:53px}.solid #modelbar{margin-bottom:9px;padding:5px 9px}.solid .head{min-height:47px;padding:8px 14px}.solid .mapstrip{padding:7px 2px;min-height:34px}.solid .timeline{padding:10px 14px;min-height:68px}.solid .single .viewport{height:clamp(380px,54vh,820px)}}
+@media(max-width:1090px){.toolbar{flex-wrap:wrap;padding:10px 0;gap:7px}.tools .seg button{padding:5px 10px}.tools #dimension button{padding:5px 10px}.site{font-size:12px;gap:6px}.site strong,.site .divider{display:none}#modelbar{font-size:12px;gap:6px}.row3{gap:5px}}
+@media(max-width:890px){.site strong,.site .divider{display:block}.site{width:100%}.tools{width:100%}.tools #layers{flex:1;justify-content:space-around}#modelbar{flex-wrap:wrap}.material,.controls3{justify-content:space-between;flex-wrap:wrap}.material{margin-left:auto}.mapstrip .hint{display:none}}
+@media(max-width:720px){.toolbar{position:relative;padding:6px 0 8px}.site{max-width:calc(100% - 105px);height:34px}.tools #dimension{position:absolute;right:0;top:7px}.tools #dimension button{padding:3px 9px}.controls3,.material{width:100%}#modelbar{padding:5px 8px;gap:8px;margin-bottom:8px}#glass{flex:1;max-width:190px;min-width:40px}.controls3 #tour{padding:4px 6px}#modelbar .seg button{padding:4px 8px}#modelbar .material{gap:3px}.material input[type=checkbox]{margin:0 2px 0 6px}#opacityOut{width:32px}.solid .stamp{font-size:10px}}
+@media(max-width:520px){.tools .seg button{padding:4px 5px}.site strong,.site .divider{display:none}#modelbar select{max-width:99px}.tools #layers{justify-content:space-between}}
+@media(max-width:380px){#modelbar button i{display:none}#glass{width:70px}}
+#modelbar{flex-wrap:wrap}
+.haze3{order:1}.haze3~div{order:2}
+#modelbar .material:not(.haze3){order:2}
+#mist{height:5px;width:clamp(84px,9vw,165px)}
+#mistOut{font:600 14px Consolas,monospace;width:38px;color:#bde0f0}
+#mist:disabled,#mist:disabled+output{opacity:.4}
+.haze3 label:first-child{color:#dbeaf3}
+.solid .stamp{max-width:calc(100% - 100px)}
+@media(max-width:1190px){#modelbar{gap:6px}#glass,#mist{width:86px}#modelbar .row3{gap:5px}#modelbar .material{margin-left:0}#modelbar button{padding:4px 6px}}
+@media(max-width:1020px){#modelbar .controls3{width:100%;justify-content:flex-start}#modelbar .material{flex:1;justify-content:space-between}#modelbar .haze3{margin-right:12px}#mist,#glass{flex:1;min-width:55px;max-width:none}}
+@media(max-width:720px){#modelbar .row3{justify-content:space-between;flex:auto;width:100%;gap:4px}#modelbar .haze3{margin:0}#modelbar #mist{margin:0 8px}#modelbar #glass{width:60px;min-width:26px}#mistOut{width:32px}}

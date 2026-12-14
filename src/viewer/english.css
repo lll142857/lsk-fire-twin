@@ -1,0 +1,24 @@
+body,button,input,select{font-family:"Segoe UI",Arial,sans-serif}
+.opnav{gap:8px}
+.opnav button{padding-inline:9px;font-size:14px}
+.opbrand{letter-spacing:0;font-size:18px}
+.opactions span{font-size:12px}
+#policyRail .opline button,#policyRail select{font-size:12px;padding:4px 7px}
+#policyRail .opline b{font-size:14px}
+#advMeasures>div{grid-template-columns:.78fr 1.35fr .68fr .68fr}
+#advDecision div{gap:5px}
+#advDecision strong{font-size:13px}
+#policyRail small{font-size:12px}
+#advDecision div,#advExits div{padding:5px}
+#advHistory{white-space:normal}
+#ops #statusDesc{line-height:1.3}
+#ops .opline,#ops button{white-space:nowrap}
+#ops #opReason{line-height:1.35}
+#ops #rail .opcard{padding-block:10px}
+#ops #advBacktest{font-size:11.5px}
+@media(max-height:845px){#ops #rail .opcard{padding-block:7px}}
+#ops #statusDesc,#ops #advBacktest{white-space:normal}
+#stage,#theatre{min-width:0}
+@media(min-width:901px){.opbody{grid-template-columns:minmax(0,1fr) clamp(348px,25vw,410px)}.opbody.advisory,.opbody.network{grid-template-columns:minmax(0,1fr) clamp(375px,28vw,430px)}}
+@media(max-width:1200px){.ophead{padding-inline:10px}.opbrand{font-size:16px}.opnav{gap:0}.opnav button{padding-inline:6px;font-size:13px}.opactions span{display:none}}
+@media(max-width:900px){.opnav{justify-content:flex-start;overflow-x:auto}.opnav button{padding-inline:9px}.opbody{display:contents}.ophead{max-width:100vw}.opbody>aside{min-width:0}.opbody #floorTools{max-width:96%;flex-wrap:wrap}}

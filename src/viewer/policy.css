@@ -1,0 +1,33 @@
+#policyRail[hidden]{display:none}
+#policyRail{display:grid;min-width:0;gap:9px;align-content:stretch;font-size:13px}
+@media(min-width:901px){.opbody.advisory{grid-template-columns:minmax(0,1fr) clamp(353px,27vw,430px)}}
+#policyRail .opcard{padding:11px 14px;gap:8px;min-width:0}
+#policyRail b{font-size:14px}
+#policyRail em{font:600 13px Consolas;color:#55e4d3}
+#policyRail small,#advRoute{font-size:12px;color:#9ebcd1;line-height:1.55}
+#policyRail button,#policyRail select,#ops #advOpen{border:1px solid #31536a;color:#addef0;background:#112b3f;border-radius:6px;padding:5px 9px;font-size:12px}
+#advSelect{flex:1;margin-right:6px}
+#policyRail .opline{gap:6px}
+#policyRail button:hover,#ops #advOpen:hover{background:#174459;color:white}
+#ops #advOpen{color:#66e7d3;justify-content:space-between;padding:3px 9px}
+#policyRail #advFail[aria-pressed=true]{color:#ffb385;border-color:#ce6a41;background:#46282b}
+#advCounts,#advWhy{color:#65e8d3}
+#advMeasures>div{display:grid;grid-template-columns:1.12fr 1fr .72fr .72fr;align-items:center;padding:4px 0;border-bottom:1px solid #21394d;font-size:12px;color:#bfd7e9}
+#advMeasures>div:first-child{color:#87adc6}
+#advMeasures span:nth-child(n+3){text-align:right}
+#advMeasures strong{font:600 14px Consolas;text-align:right;color:#edf6ff}
+#advMeasures strong:last-child{color:#6ee9df}
+#advExits,#advDecision{display:flex;gap:5px}
+#advExits div,#advDecision div{flex:1;background:#091826;border:1px solid #203649;border-radius:6px;padding:6px;text-align:center}
+#advExits div.chosen{border-color:#429f9d;background:#12373c}
+#advExits strong,#advDecision strong{display:block;margin-top:3px;font-size:14px}
+#advDecision div{display:flex;justify-content:space-evenly;align-items:center}
+#advDecision strong{margin:0}
+#advWhy{font-size:13px}
+@media(max-height:940px){#policyRail{gap:7px}#policyRail .opcard{gap:5px;padding:9px 13px}#advMeasures>div{padding:3px 0}#advExits div,#advDecision div{padding:5px}}
+@media(max-height:830px){#policyRail{gap:5px}#policyRail .opcard{gap:4px;padding:6px 12px}#advMeasures>div{padding:2px 0}#advExits div,#advDecision div{padding:4px}#policyRail button,#policyRail select{padding:4px 7px}}
+#policyRail #advVerify{padding:2px 6px;white-space:nowrap}
+#policyRail #advVerify[hidden]{display:none}
+@media(min-width:901px) and (max-height:745px){#policyRail{max-height:max(550px,calc(100dvh - 145px));overflow-y:auto}}
+@media(max-width:1240px){.opnav{gap:2px}.opnav button{padding-left:8px;padding-right:8px;font-size:14px}}
+@media(max-width:900px){#policyRail{margin:10px}.opnav button{font-size:12px;padding:2px 3px;white-space:nowrap}.opnav{overflow-x:auto}}

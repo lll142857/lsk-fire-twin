@@ -1,0 +1,78 @@
+.dispatch>main,.dispatch>header,body:not(.dispatch) #ops{display:none!important}
+/*SENSOR_CSS*/
+#returnOps{background:#123443;color:#60e5da;border:1px solid #25596a}
+#lampStats button{flex:1;gap:6px;font-size:12px;padding:2px 4px;border-radius:4px}
+#lampStats button+button{border-left:1px solid #243c50}
+#ackFire{border:1px solid #8d5242;background:#412826;color:#ffb596;font-size:11px;padding:3px 6px}
+#ackFire:disabled{cursor:default;color:#94c8c4;background:#16373e;border-color:#25525a}
+#incident #statusDesc{font-size:12px}
+.lampList button{width:100%;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:13px;text-align:left;white-space:normal}
+.lampList b{color:#d6e9fb}.lampList span{color:#80dacf}.lampList small{font-size:12px}
+#ops{--aqua:#58e5d0;--soft:#92adc3;--sun:#ff956b;--border:#243c50;--digits:"Consolas",monospace;min-height:100dvh;display:grid;grid-template-rows:73px 1fr 92px;background:#07111c;color:#e4f0fa}
+.ophead,.opbrand,.opnav,.opactions,.opTools,.opline,.opfoot,.optransport,#floorTools,#floorTools label,#sequence,#env,#lampStats,#reached{display:flex;align-items:center}
+.ophead{padding:0 22px;justify-content:space-between;background:#0b1826;border-bottom:1px solid var(--border)}
+.opbrand{gap:12px;font-size:19px;font-weight:650;letter-spacing:1px}.opbrand small{display:block;font-size:9px;letter-spacing:2.1px;color:#74a5be;margin-top:2px}
+.opnav{align-self:stretch;gap:20px}.opnav button{height:100%;border-bottom:3px solid transparent;border-radius:0;padding:3px 12px 0;font-size:15px;font-weight:600}
+.opnav .active{color:var(--aqua);background:linear-gradient(transparent,#15384480);border-color:var(--aqua)}
+.opactions{gap:7px}.opactions span{color:#9eb8ca;padding-right:8px;font-size:13px}.opactions span:before,#startAuto.active:before{content:'';display:inline-block;background:var(--aqua);height:7px;width:7px;border-radius:50%;box-shadow:0 0 9px #53eed693;margin-right:8px}
+.opbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(313px,24vw,390px);padding:14px 16px 0;gap:14px}
+#theatre,.opcard,.opfoot{border:1px solid var(--border);border-radius:12px;background:#0e1d2c}
+#theatre{position:relative;overflow:hidden;min-height:550px;background:#08192a;isolation:isolate}
+#stage,#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#stage{cursor:grab}#stage:active{cursor:grabbing}
+#location,.opTools,#floorTools,#sceneNote,#opLegend{position:absolute;z-index:2}
+#location{top:20px;left:23px;pointer-events:none;text-shadow:0 1px 6px #031120,0 1px 10px #06172a}
+#location small{font-size:11px;letter-spacing:1px;color:#8dc3d8;display:block}
+#location strong{font-size:22px;letter-spacing:.6px;display:block;margin-top:3px}
+.opTools{right:16px;top:17px;gap:5px}.opTools button,#floorTools,#alarmNow,#opLamp,#opSpeed,#quickView{background:#0d2133ed;border:1px solid #2b465c;color:#b9d0df;border-radius:7px}
+#ops button:hover{background-color:#1c3d50;color:white}
+.opTools button{padding:7px 9px;height:33px;font-size:12px}#startAuto.active{color:var(--aqua);border-color:#2a626a}#startAuto.active:before{margin:0}
+#floorTools{top:59px;right:16px;gap:10px;padding:5px 8px;font-size:12px;color:#bdd3e3}
+#floorTools label{gap:4px;cursor:pointer}#floorTools input{accent-color:var(--aqua);cursor:pointer}#quickView{padding:2px;font-size:12px}
+#fadeCloud{width:74px;height:5px}#opacityOp{width:31px;color:var(--aqua)}
+#opDimension{display:flex;gap:2px;background:#071724;padding:2px;border-radius:6px}
+#opDimension button{padding:3px 10px;font-weight:600;color:#abc0d1;border-radius:4px}
+#opDimension button[aria-pressed=true]{background:#204352;color:#71f7e1;box-shadow:inset 0 0 0 1px #317372}
+#theatre.planMode #location{background:#081624d9;padding:6px 11px;border-radius:6px;top:13px;left:12px}
+#theatre.planMode #location strong{font-size:16px}
+@media(max-width:680px){#opDimension button{padding:3px 7px}#theatre.planMode #location{top:4px;left:3px}#theatre.planMode #location strong{font-size:13px}}
+#sceneNote,#opLegend{bottom:15px;color:#aec9dc;pointer-events:none;background:#081624d9;border-radius:5px;padding:4px 9px;font-size:12px}
+#sceneNote{left:15px}#opLegend{right:15px}#opLegend i{display:inline-block;width:13px;height:3px;border-radius:4px;vertical-align:middle;margin:0 5px 2px 9px}
+#rail{display:grid;gap:10px;grid-template-rows:auto auto auto 1fr}
+.opcard{padding:13px 16px;display:flex;flex-direction:column;justify-content:space-evenly;gap:7px}
+.opline,#sequence,#reached{justify-content:space-between}
+.opline b{font-size:15px;letter-spacing:.4px}.opline small,.subtle{color:var(--soft);font-size:12px}
+#incident{background:linear-gradient(115deg,#0e303a,#0e2030);border-color:#20525e}
+#incident.alarm{background:linear-gradient(115deg,#39232a,#201f2b);border-color:#6b4240}
+#statusTitle,#eventClock{color:var(--aqua)}#statusTitle{font-size:17px}
+.alarm #statusTitle,.alarm #eventClock{color:var(--sun)}
+#eventClock{font:600 13px var(--digits)}#statusDesc{font-size:13px;color:#c2d2df}
+#sequence{gap:4px;font-size:11px;color:var(--soft)}
+#sequence span{flex:1;text-align:center;border-top:3px solid #344655;padding-top:4px}
+#sequence .past{border-color:var(--aqua);color:var(--aqua)}.alarm #sequence .past{border-color:var(--sun);color:#ffb59b}
+#env>div,#lampStats>div{flex:1;display:grid;gap:1px;color:var(--soft);font-size:12px}
+#env b,#lampStats b,#reached b{color:#eef6ff;font:600 22px/1.2 var(--digits)}
+#env b small{font:11px 'Segoe UI',sans-serif;color:#9cb8ca;margin-left:2px}
+#env>div+div,#lampStats>div+div{border-left:1px solid var(--border);padding-left:12px}
+#lampStats b{font-size:23px}#lampStats>div{grid-template-columns:auto 1fr;align-items:center;gap:8px}
+#lampTools{gap:6px}#opLamp{padding:5px;flex:1;width:110px;font-size:12px}
+#lampTools button,#alarmNow{color:#7ee9dc;background:#123440;border:1px solid #26525a;padding:5px 9px;font-size:12px}
+#opReason{font-size:12px;color:#bdd0de;line-height:1.6;min-height:20px}
+#reached{align-items:baseline;font-size:12px;color:var(--soft)}#reached b{font-size:25px;color:var(--aqua)}
+#flowbar{height:4px;border-radius:4px;background:#253b50;overflow:hidden}#flowbar div{background:var(--aqua);height:100%}
+#queueHead,#opExits button{display:grid;grid-template-columns:16% 24% 27% 33%;align-items:center;text-align:right;width:100%;gap:0;padding:1px 3px}
+#queueHead{color:var(--soft);font-size:11px}#queueHead span:first-child,#opExits button b{text-align:left}
+#opExits button{font:14px/1.65 var(--digits);color:#d4e3ee;border-radius:4px}
+#opExits b{color:#8dd7f8}#opExits .busy{color:var(--sun)}
+.opfoot{margin:12px 16px 13px;gap:24px;padding:0 20px}
+.optransport{gap:8px}#opPlay{border-radius:50%;background:var(--aqua);color:#082536;width:37px;height:37px}
+#opSpeed{font-size:13px;padding:5px}#opTime{font:600 21px var(--digits);color:var(--aqua);min-width:86px}
+#runway{position:relative;flex:1;margin:0 25px;height:44px}
+#elapsed{position:absolute;bottom:1px;width:100%;margin:0;accent-color:var(--aqua);cursor:pointer}
+#eventMarks button{position:absolute;top:0;transform:translateX(-50%);font-size:11px;padding:1px 3px}
+#eventMarks .done{color:var(--aqua)}
+@media(min-height:940px){.opcard{padding:17px 19px;gap:12px}#opExits button{line-height:2}}
+@media(max-height:845px){#ops{grid-template-rows:57px 1fr 78px}.opbody{padding:9px 12px 0;gap:9px}.opfoot{margin:8px 12px 9px}.opcard{padding:9px 13px;gap:5px}#rail{gap:7px}#opExits button{line-height:1.4}#env b,#lampStats b{font-size:19px}#statusTitle{font-size:16px}}
+@media(max-width:1120px){.opnav{gap:0}.opbrand{font-size:16px}.ophead{padding:0 12px}#location{left:15px;top:15px}#location strong{font-size:18px}#opLegend{bottom:43px}.opfoot{gap:10px}}
+@media(max-width:900px){#ops{display:flex;flex-direction:column}.ophead{flex-wrap:wrap;padding:10px 12px 0}.opnav{order:3;height:44px;width:100%;justify-content:space-around}.opnav button{font-size:13px}.opbody{display:contents}#theatre{height:58dvh;min-height:390px;margin:10px 9px 0}.opfoot{height:63px;margin:9px;gap:7px;padding:0 8px}#rail{order:5;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;margin:0 9px 12px}.opcard{padding:10px;min-width:0}#opTime{min-width:64px;font-size:16px}#eventMarks button{font-size:10px}#eventMarks button:first-child{display:none}}
+@media(max-width:680px){#rail{grid-template-columns:1fr}#theatre{height:54dvh;min-height:370px}.opactions{gap:0}.opactions button{padding:5px}.opactions span{font-size:11px;padding:0}.opbrand{gap:5px;font-size:14px}.opbrand svg{width:28px}.opbrand small{font-size:7px}#alarmNow,#eventMarks,#location small,#opLegend,#fadeControl,.opTools #zoomIn,.opTools #zoomOut{display:none}#floorTools #fadeControl{display:none}#location strong{font-size:14px}#location{left:10px;top:8px}.opTools{right:8px;top:8px}#floorTools{top:46px;right:8px}.opTools button{padding:4px 6px;height:27px}#sceneNote{bottom:7px;left:5px;font-size:10px}.opfoot{height:53px}#runway{margin:0 4px;height:17px}.optransport{gap:1px}#opPlay{width:30px;height:30px}#opSpeed{padding:3px}.opnav button{padding:2px 4px}}

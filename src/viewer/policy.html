@@ -1,0 +1,24 @@
+<aside id="policyRail" hidden>
+ <div class="opcard">
+  <div class="opline"><b>灯控推演</b><button id="advExample">预测撤绿</button><button id="advChange">改向示例</button><button id="advRules">规则 ↗</button></div>
+  <div class="opline"><select id="advSelect" aria-label="推演灯段"></select><button id="advFocus">定位</button><button id="advReturn">返回原回放</button></div>
+  <div class="opline"><strong id="advCounts"></strong><small id="advClock"></small></div>
+ </div>
+ <div class="opcard">
+  <div class="opline"><b><em>01</em> 传感采集　→　<em>02</em> 趋势预测</b><select id="horizon" aria-label="趋势预测时长"><option value="0">仅当前</option><option selected value="15">+15 秒</option><option value="30">+30 秒</option></select></div>
+  <div id="advMeasures"></div>
+  <div class="opline"><small id="advSource"></small><button id="advFail"></button></div>
+  <div class="opline"><small id="advBacktest"></small><button id="advVerify" hidden>跳至验证</button></div>
+ </div>
+ <div class="opcard">
+  <div class="opline"><b><em>03</em> 下游评估</b><small id="advCost"></small></div>
+  <div id="advRoute"></div>
+  <div id="advExits"></div>
+ </div>
+ <div class="opcard">
+  <div class="opline"><b><em>04</em> 灯带建议</b><button id="advDiff"></button></div>
+  <div id="advDecision"></div>
+  <div id="advWhy"></div>
+  <small id="advHistory"></small>
+ </div>
+</aside>
