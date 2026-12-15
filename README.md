@@ -1,6 +1,6 @@
 # LSK Fire Twin
 
-[Open the English demo](https://lll142857.github.io/lsk-fire-twin/en.html) · [Architecture and data format](docs/architecture.md)
+[Open the English demo](https://lll142857.github.io/lsk-fire-twin/en.html) · [Download the F01 data](https://github.com/lll142857/lsk-fire-twin/releases/tag/f01-data-v1) · [Architecture and data format](docs/architecture.md)
 
 This digital twin replays a fire on Floor 1 of the LSK building. The floor plan combines IFC geometry, Fire Dynamics Simulator (FDS) output, pedestrian trajectories and virtual sensor readings. The full building provides spatial context. Fire and evacuation calculations cover Floor 1 only.
 
@@ -31,6 +31,18 @@ D4 used the D3 fire field and the later part of A to plan exit assignments. The 
 
 **Research use only.** All devices and acknowledgments are simulated. The demo has no connection to building systems and cannot provide emergency instructions or establish code compliance.
 
+## Simulation data
+
+The [F01 release](https://github.com/lll142857/lsk-fire-twin/releases/tag/f01-data-v1) accompanies Sections 4, 5.2 and 6.2 of the DISC 5103 final report. Start with the compact archive to review the reported results. The main archive includes the compact data.
+
+| Download | Size | Contents |
+| --- | ---: | --- |
+| [Compact data](https://github.com/lll142857/lsk-fire-twin/releases/download/f01-data-v1/DISC_5103_F01_Compact.zip) | 2 MB | Report tables, sensor readings, door events, LED commands and paired outcomes for 1,000 simulated occupants |
+| [Main archive](https://github.com/lll142857/lsk-fire-twin/releases/download/f01-data-v1/DISC_5103_F01_Report_Data.zip) | 185 MB | Compact data, 0.02 s trajectories, exposure samples, IFC geometry, viewer data, source excerpts and slides |
+| [FDS fields](https://github.com/lll142857/lsk-fire-twin/releases/download/f01-data-v1/DISC_5103_F01_FDS_Fields.zip) | 564 MB | 450 field slices, Smoke3D data and forecast inputs for runs A, D3 and D4 |
+
+Use the [file index](https://github.com/lll142857/lsk-fire-twin/releases/download/f01-data-v1/DISC_5103_F01_File_Index.csv) to locate the files behind each table or figure. The [SHA-256 checksums](https://github.com/lll142857/lsk-fire-twin/releases/download/f01-data-v1/SHA256SUMS.txt) cover all four downloads.
+
 ## Build and run offline
 
 From the repository root, use Python 3.10 or later. The build uses the standard library.
@@ -56,7 +68,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 | `scripts/` | Offline build, Pages packaging and optional archive import |
 | `tests/browser.cjs` | Offline browser tests for both entry points |
 
-The original IFC files, FDS solver, restart files and full simulation source archive are separate from this repository. The independent calibration study with 45 ignition scenarios and 85 detectors is also separate. The demo uses trend extrapolation and includes no trained CNN or cloud training service.
+The release includes IFC geometry and selected simulation scripts. The FDS solver, restart files, full simulation source archive and independent calibration study with 45 ignition scenarios and 85 detectors are outside its scope. The demo uses trend extrapolation and includes no trained CNN or cloud training service.
 
 ## Browser tests
 
@@ -72,7 +84,7 @@ To use an existing Chrome installation, set `CHROME_PATH` to its executable and 
 
 ## Optional archive import
 
-The checked-in data are sufficient for the demo. To refresh them from the original F01 package, run the following commands. The import overwrites the derived files in `data/` and preserves English sensor labels by device ID.
+The checked-in data are sufficient for the demo. The optional importer expects the original `LSK_F01_Twin_Full` directory structure. The release archives use a different layout for report review. The import overwrites the derived files in `data/` and preserves English sensor labels by device ID.
 
 ```sh
 python scripts/import_archive.py /path/to/LSK_F01_Twin_Full
