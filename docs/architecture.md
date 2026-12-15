@@ -1,43 +1,58 @@
-# F01 原型架构与数据契约
+# F01 architecture and data format
 
-按 DISC 5103 汇报第 12 页的五层架构组织。第 14–18 页的离线批处理统计属于另一套实验。这里使用交付包本身的 30 个网格块、214,730 个单元和三个归档运行。
+The prototype follows the five layers in the DISC 5103 presentation (slide 12). The F01 archive contains three runs across 30 mesh blocks and 214,730 cells. The calibration results on slides 14–18 come from a separate experiment.
 
-| 层 | 可运行部分 | 模拟或缺口 |
+| Layer | Implementation | Scope |
 | --- | --- | --- |
-| 01 数字孪生 | IFC 派生几何、点位、门状态、读数、趋势、路径结果和回执快照 | 跨楼层火场与疏散未建模 |
-| 02 离线计算 | 从 HRR CSV 和到达 JSON 提取可查曲线与统计 | 再训练只生成本地请求 JSON，无上传或新模型 |
-| 03 边缘网关 | 采样对齐、状态机、最强烟感测点、风险代价和多源 Dijkstra | 火源候选为峰值点，路径仍使用 F01 固定火区约束；无 CNN 推理 |
-| 04 硬件 | 83 个空气、70 个烟感、51 个人流测点和 110 扇门，99 段虚拟 LED | 只读 FACP 用预设事件替代，MQTT 主题、ESP32 响应和超时均为内存模拟 |
-| 05 人工干预 | 误报中止、解除、楼梯入口封锁、测点失联、回执丢失、请求导出 | 仅影响当前浏览器控制台，刷新或切换语言清空会话 |
+| Digital twin | IFC-derived geometry, virtual devices, door states, sensor histories, routes and acknowledgment snapshots | The building view locates Floor 1. The coupled model covers that floor only. |
+| Offline analysis | Heat release and arrival curves extracted from CSV and JSON files | A retraining request produces a local JSON file. No job is submitted. |
+| Edge gateway | Time alignment, alarm phases, peak smoke sensor, risk scores and multi-source Dijkstra search | The peak sensor estimates a location. Routing retains the fixed F01 fire zone. |
+| Devices | 83 air, 70 smoke and 51 crowd sensors, 110 doors and 99 LED segments | A scheduled event stands in for the fire alarm control panel. MQTT topics, ESP32 replies and timeouts are simulated in memory. |
+| Operator controls | False alarm cancellation, stair exclusions, sensor loss, missing acknowledgments and exports | Overrides last for the current browser session. Reloading clears them. |
 
-## 时钟与数据流
+## Time and data flow
 
-控制台默认显示 59.5 s，便于查看 067 段建议与原记录的差异。每 0.5 s 取截至当前时刻的读数，结束时刻保留 283.70 s。原始场、烟感和人流时钟分开查询。传感网络和原回放保留归档记录。控制台的故障注入和封锁应用于整个实验窗口，包括回看时的历史样本。修改后清空实验路径缓存，原推演页的缓存独立。
+The control room opens at 59.5 s to show two different directions for segment 067. At each 0.5 s update it uses the latest sample at or before the selected time. Fire fields, smoke indices and crowd records have separate clocks. The final D4 arrival occurs at 283.70 s.
 
-- **静态**。整楼三角面、一层几何、门、灯段、测点、通路图及四个楼梯入口。
-- **当前**。22 s 触发预设只读预警。按仿真时钟和数据情况进入检测、识别、路径响应和执行。22.5、23、23.5 s 为演示分段，未经设备测时。检测证据使用相对烟雾指数或热信号。结束或误报中止后回到 IDLE。
-- **潜在**。位置提示取烟雾指数最大测点，烟气迁移会使其偏离起火点。按最近五次与此前五次读数的差异做趋势外推，控制台默认 15 s。烟雾指数基于 Smoke3D 编码归一化，仅做相对比较。
-- **推演**。封锁从候选终点集合移除相应楼梯，不改变原门几何。沿用原策略的测点有效性、稳定性检查和方向限制。回执为整批模拟 ACK，丢包时立即模拟超时，虚拟输出全部熄灭。此约定用于展示错误分支，没有物理设备验证。
+Overrides apply across the experimental timeline, including earlier samples during replay. Every change clears the control room route cache. The LED Advisor keeps a separate cache. Neither view modifies the archive.
 
-## 快照格式
+1. **Geometry.** The viewer loads building triangles, floor geometry, doors, LED endpoints, sensor locations, a routing graph and four stair entrances.
+2. **Observation.** The scheduled alarm starts at 22 s. The demonstration advances through recognition at 22.5 s, routing at 23 s and simulated actuation at 23.5 s. These times are scripted. Detection evidence comes from smoke or heat readings. The system returns to IDLE after cancellation or completion.
+3. **Forecast.** The sensor with the highest relative smoke index marks a possible fire location. Smoke transport can displace this peak from the source. The forecast compares the latest five one-second samples with the preceding five and extrapolates 15 s by default. Smoke indices use normalized Smoke3D values.
+4. **Routing.** Excluding a stair removes a destination from the graph while preserving the recorded door geometry. The gateway checks sensor availability, route stability and directional constraints. A simulated acknowledgment covers the entire command batch. A timeout turns off all simulated outputs. This behavior has not been tested on physical hardware.
 
-「事件与导出」下载 `lsk.replay.v1`。时间为仿真秒，XY 为一层共享坐标米。日志只含本次访问过的状态变化和用户操作，按操作顺序排列，拖动回放时仿真时间可回退。
+## Snapshot format
 
-| 字段 | 说明 |
+**Event log** exports a `lsk.replay.v1` snapshot. Time is in simulation seconds. XY coordinates use the shared Floor 1 coordinate system in metres. Entries follow the order of user actions and observed state changes. Seeking backward can decrease the simulation time between entries.
+
+| Field | Meaning |
 | --- | --- |
-| `settings` | 中止、丢包、禁用入口、离线设备与预测时长 |
-| `present.sensors[]` | 测点 ID、源时刻和稀疏指标数组。缺测或不适用为 null |
-| `present.doors` | 门编号到 0 关或 1 开的映射 |
-| `potential` | 峰值候选和按相同指标顺序排列的趋势值 |
-| `projected.segments[]` | 主题、算法建议、模拟发送和模拟输出。每条元组为状态、方向、出口、原因，状态 0 灭、1 绿、2 红，方向相对灯段 a→b |
-| `projected.exitWait` | E1 至 E4 的估算等待秒数，受限入口为空 |
-| `log` | 事件序号、时间、事件和详情 |
+| `settings` | Cancellation, acknowledgment loss, stair exclusions, offline sensor and forecast horizon |
+| `present.sensors[]` | Sensor ID, sample time and sparse readings. Missing or inapplicable readings are null. |
+| `present.doors` | Door ID mapped to 0 for closed or 1 for open |
+| `potential` | Peak sensor and projected readings in the same metric order |
+| `projected.segments[]` | Topic, recommendation, simulated transmission and output. Each command contains state, direction, exit and reason. States 0, 1 and 2 mean off, green and red. Direction is relative to endpoints A and B. |
+| `projected.exitWait` | Estimated delay in seconds for E1–E4. Excluded stairs have no delay estimate. |
+| `log` | Sequence number, time, event and details |
 
-指标数组下标 0–9 依次对应温度 °C、能见度 m、CO ppm、CO₂ ppm、O₂ %、顶下烟雾指数 %、人数、密度 人/m²、平均速度 m/s、1.5 m 烟雾指数 %。人流点覆盖区可能重叠。虚拟人流来自轨迹，未使用实体 ToF。
+| Index | Metric | Unit |
+| ---: | --- | --- |
+| 0 | Temperature | °C |
+| 1 | Visibility | m |
+| 2 | CO | ppm |
+| 3 | CO₂ | ppm |
+| 4 | O₂ | % |
+| 5 | Ceiling smoke index | % |
+| 6 | Occupant count | people |
+| 7 | Occupant density | people/m² |
+| 8 | Mean speed | m/s |
+| 9 | Smoke index at 1.50 m | % |
 
-## 后续开发
+Crowd sensors derive their observations from trajectories. Their coverage areas can overlap, so adding their counts can double-count occupants.
 
-1. 在 `scripts/import_archive.py` 中为新场景加独立标识和来源校验。先对齐坐标、时间和探测器变量，保留 85 点与 204 点的区别。
-2. 在 `src/gateway.js` 的 observe 与 step 之间加入独立的识别适配器。保留代理基线并用未参与训练的起火点做比较。若要联动火源几何，需重建通路图的火区约束。
-3. 将模拟 ACK 与消息适配器分离，用独立测试环境验证过期、重复和乱序事件。原回放保持只读。
-4. 评价新策略时另跑人员与火场联算，使用独立运行编号，避免把 D4 时间作为新策略的结果。
+## Extending the prototype
+
+- Give new scenarios distinct identifiers and validate their sources in `scripts/import_archive.py`. Align spatial coordinates, clocks and detector variables before comparing the 85-detector calibration study with the 204-device replay.
+- Add a separate recognition model between observation and the gateway decision in `src/gateway.js`. Compare it with the peak-sensor estimate on unseen ignition locations. Rebuild the routing constraints if the fire zone changes.
+- Test delayed, duplicate and out-of-order events with an isolated message adapter. Preserve the read-only replay as a reference.
+- Assign a new run ID to each coupled simulation used for policy evaluation. Report D4 outcomes only for the archived D4 controller.

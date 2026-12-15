@@ -1,16 +1,16 @@
 const net=__SENSORS__,stations=net.nodes,ns=stations.length;
 const nodeColors=['#64ccee','#ffcc65','#ff925d','#ff5a72'];
 const networks={
- A:{name:'壁挂空气',title:'空气监测',unit:'CO / ppm',labels:['平稳','关注','超限'],fields:[2,0,1,3,4],symbol:'▣',clock:0},
- S:{name:'吸顶烟感',title:'烟雾监测',unit:'顶下 / %',labels:['平稳','关注','烟雾升高'],fields:[5,9],symbol:'◎',clock:1},
- P:{name:'顶部人流',title:'人流监测',unit:'人/m²',labels:['平稳','密集','拥堵'],fields:[7,6,8],symbol:'◇',clock:2}
+ A:{name:'Air',title:'Air quality',unit:'CO / ppm',labels:['Normal','Watch','Limit exceeded'],fields:[2,0,1,3,4],symbol:'▣',clock:0},
+ S:{name:'Smoke',title:'Smoke',unit:'Ceiling / %',labels:['Normal','Watch','High smoke'],fields:[5,9],symbol:'◎',clock:1},
+ P:{name:'Crowd',title:'Crowd',unit:'people/m²',labels:['Normal','Dense','Congestion'],fields:[7,6,8],symbol:'◇',clock:2}
 };
 for(let [key,n] of Object.entries(networks)){
  n.ids=stations.map((s,i)=>s.type===key?i:-1).filter(i=>i>=0);n.count=n.ids.length;
  n.labels=[n.labels[0],n.labels[1],key==='P'?n.labels[2]:'',key!=='P'?n.labels[2]:''];
  n.states=key==='P'?[0,1,2]:[0,1,3]
 }
-const metrics=['温度','能见度','CO','CO₂','O₂','顶下烟雾指数','区域人数','人群密度','平均速度','1.5 m 烟雾指数'],metricUnits=['°C','m','ppm','ppm','%','%','人','人/m²','m/s','%'],precision=[1,1,2,0,2,2,0,2,2,2];
+const metrics=['Temperature','Visibility','CO','CO₂','O₂','Ceiling smoke index','People in zone','Density','Mean speed','Smoke at 1.5 m'],metricUnits=['°C','m','ppm','ppm','%','%','people','people/m²','m/s','%'],precision=[1,1,2,0,2,2,0,2,2,2];
 let network=false,station=1,nodePoints=[],readingKey='',samplesNow=[],hoverNode=-1,family='A';
 function nodeReading(i,k,j,l){
  const n=stations[i],L=net.limits,values=[],flags=[];let state=0;
@@ -42,7 +42,7 @@ function switchNetwork(key,preferred){
  $('sensorPick').innerHTML=group.ids.map(i=>'<option value="'+i+'">'+stations[i].id+' · '+stations[i].name+'</option>').join('');
  $('sensorPick').value=station;
  $('traceKind').innerHTML=group.fields.map(i=>'<option value="'+i+'">'+metrics[i]+'</option>').join('');
- $('nodeFilter').innerHTML='<option value="all">全部状态</option>'+group.states.map(a=>'<option value="'+a+'">'+group.labels[a]+'</option>').join('');
+ $('nodeFilter').innerHTML='<option value="all">All states</option>'+group.states.map(a=>'<option value="'+a+'">'+group.labels[a]+'</option>').join('');
  $('nodeQuery').value='';writeOp('metricHead',group.unit);
  $('nodeList').innerHTML=group.ids.map(i=>'<button class="nodeLine" id="item'+i+'" data-node="'+i+'"></button>').join('');
  $('sensorReadings').style.setProperty('--cols',key==='S'?2:3);
@@ -93,7 +93,7 @@ function sensorHover(e){
 function sensorTip(j){
  if(advising){advSensorTip(j);return}
  const r=samplesNow[j],n=stations[j],g=networks[n.type],f=g.fields[0];
- opHTML('pinTip','<b style="color:'+nodeColors[r.state]+'">'+n.id+'　'+n.name+'</b><br>'+g.labels[r.state]+' · '+metrics[f]+' '+fixed(r.values[f],precision[f])+' '+metricUnits[f])
+ opHTML('pinTip','<b style="color:'+nodeColors[r.state]+'">'+n.id+' '+n.name+'</b><br>'+g.labels[r.state]+' · '+metrics[f]+' '+fixed(r.values[f],precision[f])+' '+metricUnits[f])
 }
 function sensorMap(c,w,h){
  nodePoints=[];if(!showFloor||!opView.mat)return;
@@ -147,7 +147,7 @@ function drawNodeTrace(i){
  samples.push([t,samplesNow[i].values[metric]]);
  const vals=samples.map(q=>q[1]).filter(x=>x!=null);
  let max=Math.max(.01,...vals),min=Math.min(...vals);
- if(!vals.length){writeOp('traceRange','暂无人员速度');return}
+ if(!vals.length){writeOp('traceRange','No speed samples');return}
  if(max-min<.001)min=Math.max(0,max-1);
  writeOp('traceRange',fixed(start,0)+'–'+fixed(t,0)+' s · '+fixed(Math.min(...vals),precision[metric])+'–'+fixed(Math.max(...vals),precision[metric])+' '+metricUnits[metric]);
  c.strokeStyle='#274159';c.lineWidth=1;for(let j=0;j<=2;j++){c.beginPath();c.moveTo(0,3+(h-6)*j/2);c.lineTo(w,3+(h-6)*j/2);c.stroke()}
@@ -168,7 +168,7 @@ function updateList(){
   count++;b.classList.toggle('chosen',i===station);b.title=n.name+' · '+g.labels[r.state];
   opHTML(b.id,'<span><i style="background:'+nodeColors[r.state]+'"></i>'+n.id+' '+n.name+'</span><span>'+fixed(r.values[f],precision[f])+'</span><span style="color:'+nodeColors[r.state]+'">'+g.labels[r.state]+'</span>')
  }
- writeOp('resultCount',count+' / '+g.count+' 个点位')
+ writeOp('resultCount',count+' / '+g.count+' sensors')
 }
 function renderSensors(c,w,h){
  const idx=nodeIndices(t),key=idx.join('/')+'|'+station,g=networks[family];
@@ -181,19 +181,19 @@ function renderSensors(c,w,h){
    if(r.state===3&&typ==='A')air++;if(r.state===3&&typ==='S')smoke++;if(r.state===2)jams++
   });
   const total=air+smoke+jams;
-  writeOp('sensorBadge',total?'异常 '+total:ns+' 点');$('sensorBadge').classList.toggle('hot',total>0);
-  opHTML('netSummary','<b>'+ns+' 点</b><span>空气超限 '+air+'</span><span style="color:#ff8795">烟雾升高 '+smoke+'</span><span style="color:#ffb774">拥堵 '+jams+' ›</span>');
+  writeOp('sensorBadge',total?'Alerts '+total:ns+' sensors');$('sensorBadge').classList.toggle('hot',total>0);
+  opHTML('netSummary','<b>'+ns+' sensors</b><span>Air '+air+'</span><span style="color:#ff8795">Smoke '+smoke+'</span><span style="color:#ffb774">Jams '+jams+' ›</span>');
   if(network){
    opHTML('sensorTotals',g.states.map(j=>'<button data-level="'+j+'"><b style="color:'+nodeColors[j]+'">'+count[j]+'</b>'+g.labels[j]+'</button>').join(''));
    const n=stations[station],r=samplesNow[station];
    writeOp('stateName',g.labels[r.state]);$('stateName').style.color=nodeColors[r.state];
-   writeOp('sensorCoord','XY '+fixed(n.x)+', '+fixed(n.y)+' m · 离地 '+fixed(n.z,3).replace(/0$/,'')+' m');
-   const note={A:'墙面安装 · 采样格心向内 '+fixed(Math.hypot(n.x-n.sx,n.y-n.sy))+' m',S:'板下 0.20 m 取样 · 离地 '+fixed(n.probe,3).replace(/0$/,'')+' m',P:'向下观测 · 有效面积 '+fixed(n.area,2)+' m²'};
+   writeOp('sensorCoord','XY '+fixed(n.x)+', '+fixed(n.y)+' m · Height '+fixed(n.z,3).replace(/0$/,'')+' m');
+   const note={A:'Wall mount · Cell offset '+fixed(Math.hypot(n.x-n.sx,n.y-n.sy))+' m',S:'0.20 m below slab · Height '+fixed(n.probe,3).replace(/0$/,'')+' m',P:'Overhead · Area '+fixed(n.area,2)+' m²'};
    writeOp('deviceLine',note[family]);
    opHTML('sensorReadings',g.fields.map(j=>'<div>'+metrics[j]+' '+metricUnits[j]+'<b style="color:'+(r.flags[j]?nodeColors[r.flags[j]]:'#eaf5fc')+'">'+(r.values[j]==null?'—':fixed(r.values[j],precision[j]))+'</b></div>').join(''));
-   let src=['FDS 切片','Smoke3D','人员轨迹'][g.clock],time=[sides[1].times[idx[0]],sootData.sides[1].times[idx[1]],net.ct[idx[2]]][g.clock];
-   writeOp('measureClock',src+' '+fixed(time,2)+' s　·　'+(family==='A'?'格心离地 1.4175 m':family==='S'?'按顶下指数分级':'近 1 秒位移速率'));
-   writeOp('nodeMeta',n.kind+' · '+(family==='A'?'墙体 ':'楼板 ')+n.host);
+   let src=['FDS slice','Smoke3D','Tracks'][g.clock],time=[sides[1].times[idx[0]],sootData.sides[1].times[idx[1]],net.ct[idx[2]]][g.clock];
+   writeOp('measureClock',src+' '+fixed(time,2)+' s · '+(family==='A'?'Cell at 1.4175 m':family==='S'?'By ceiling index':'1 s speed'));
+   writeOp('nodeMeta',n.kind+' · '+(family==='A'?'Wall ':'Slab ')+n.host);
    updateList();drawNodeTrace(station)
   }
   if(hoverNode>=0&&!$('pinTip').hidden)sensorTip(hoverNode)
@@ -202,8 +202,8 @@ function renderSensors(c,w,h){
  if(network){
   $('floorBtn').classList.remove('active');
   writeOp('viewName','1F '+g.title);
-  writeOp('sceneNote',family==='A'?'壁挂 1.50 m · 格心 1.4175 m':family==='S'?'顶板下 0.20 m · 1.50 m 对照':'俯视统计 · 虚线为地面观测区');
-  opHTML('opLegend',g.symbol+' '+g.name+'　·　'+g.count+' 个虚拟点位')
+  writeOp('sceneNote',family==='A'?'Wall at 1.50 m · Cell at 1.4175 m':family==='S'?'0.20 m below slab · Reference at 1.50 m':'Overhead · Dashed area shows coverage');
+  opHTML('opLegend',g.symbol+' '+g.name+' · '+g.count+' virtual sensors')
  }
 }
 async function setupSensors(){
@@ -225,10 +225,10 @@ async function setupSensors(){
   $('nodeFilter').value=$('nodeFilter').value===b.dataset.level?'all':b.dataset.level;
   $('nodeQuery').value='';updateList()
  };
- $('sensorInfo').onclick=()=>dialog('三套虚拟监测网络','<p>按有 LED 组时钟读取各数据源最近一帧。位置来自一层仿真 IFC，顶板以楼板底面为准，不含另设的吊顶。未核实现场风口或设备安装条件。状态用于仿真展示，不会触发实体设备或改写原灯控策略。</p><h3>壁挂空气监测</h3><p>设备设在实体墙面，避开门窗和玻璃。安装高度 1.50 m。气体、温度和能见度取同侧相邻有效 FDS 格点，垂直范围 1.215 至 1.620 m，格心 1.4175 m。CO、CO₂ 和 O₂ 为体积分数。能见度显示上限为 30 m。CO ≥ 20 ppm、温度 ≥ 60 °C 或能见度 ≤ 3 m 标为超限。关注条件为 CO ≥ 5 ppm、温度 ≥ 35 °C 或能见度低于 20 m。</p><h3>吸顶烟雾监测</h3><p>按实际楼板底面定位，板下 0.20 m 为演示采样高度，另显示相同 XY 处离地 1.50 m 的对照读数。用相邻三维网格节点插值，指数为 Smoke3D 烟炱不透明度编码的归一化百分比，仅表示相对强弱。顶下指数 ≥ 1% 显示关注，≥ 5% 显示烟雾升高。该指数不能等同于探测器报警值或质量浓度。</p><h3>人流监测</h3><p>在门区、走廊、楼梯入口等位置向下观测，每 0.5 秒统计周围 2 m 内同一连通区的人群。按墙体、房间和可行走区域裁剪观测区。密度 ≥ 2 人/m² 显示密集，起步满 1 秒后同时满足至少 4 人和平均速度低于 0.3 m/s 显示拥堵。无人时速度留空。观测区可能重叠，不可直接相加。</p><p>空气超限沿用项目筛选参数，其他分级为演示假设，均不作为工程验收或消防安全判据。</p>');
+ $('sensorInfo').onclick=()=>dialog('Virtual sensor networks','<p>The LED playback clock selects the latest available frame for each source. Locations come from the floor 1 IFC model. The ceiling refers to the underside of the slab. Suspended ceilings, vents and installation conditions have not been verified. Virtual sensors do not operate equipment or change the recorded commands.</p><h3>Wall-mounted air sensors</h3><p>Sensors sit 1.50 m above the floor on solid walls away from openings and glazing. Gas, temperature and visibility use adjacent FDS cells on the same side of the wall, spanning 1.215–1.620 m with centers at 1.4175 m. CO, CO₂ and O₂ are volume fractions. Visibility is capped at 30 m. Limits are CO ≥ 20 ppm, temperature ≥ 60 °C or visibility ≤ 3 m. Watch levels are CO ≥ 5 ppm, temperature ≥ 35 °C or visibility below 20 m.</p><h3>Ceiling smoke sensors</h3><p>The demo samples 0.20 m below the slab and at 1.50 m above the floor at the same XY position. Interpolation between 3D nodes gives a normalized Smoke3D soot opacity index. Ceiling values ≥ 1% trigger Watch and ≥ 5% indicate high smoke. The index measures relative intensity, not a detector alarm or mass concentration.</p><h3>Crowd</h3><p>Overhead sensors count people near doors, corridors and stair entrances every 0.5 s within a connected 2 m radius. Walls, rooms and walkable areas limit coverage. Density ≥ 2 people/m² means dense. One second after movement begins, congestion also requires at least four people and mean speed below 0.3 m/s. Speed is blank for empty areas. Zones can overlap, so do not add their counts.</p><p>Air limits follow project screening criteria. Other levels are demonstration assumptions. These thresholds are for simulation only.</p>');
  $('nodeCSV').onclick=()=>{
   const n=stations[station],g=networks[n.type],clock=[sides[1].times,sootData.sides[1].times,net.ct][g.clock];
-  const rows=[['点位','监测网络','位置','宿主IFC_GUID','安装X_m','安装Y_m','安装离地_m','采样X_m','采样Y_m','采样离地_m','观测面积_m2','原始时刻_s','状态',...g.fields.map(j=>metrics[j]+'_'+metricUnits[j])]];
+  const rows=[['Sensor','Sensor networks','Location','Host_IFC_GUID','Mount_X_m','Mount_Y_m','Mount_height_m','Sample_X_m','Sample_Y_m','Sample_height_m','Area_m2','Source_time_s','Status',...g.fields.map(j=>metrics[j]+'_'+metricUnits[j])]];
   for(let q of clock){
    if(q>DONE)break;
    const r=nodeReading(station,...nodeIndices(q));

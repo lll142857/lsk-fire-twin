@@ -46,8 +46,8 @@ function drawVolume(c,m,w,h,i){
  const s=sootData.sides[i],time=t+lead,stamp=$('stamp'+i);
  if(!showSmoke||smokeTransparency===100){s.state='hidden';return}
  s.state=time<s.times[0]||time>s.times.at(-1)?'end':smokeFrames(s,time);
- const status={loading:'烟雾加载中',error:'烟雾读取失败',end:'烟雾记录结束',ready:'烟雾 '+fixed(time,1)+' s'};
- stamp.textContent+='  ·  '+(lead&&mode<0?'前瞻 +'+lead+' s  ':'')+status[s.state];
+ const status={loading:'Loading smoke',error:'Smoke unavailable',end:'End of smoke data',ready:'Smoke '+fixed(time,1)+' s'};
+ stamp.textContent+='  ·  '+(lead&&mode<0?'Look-ahead +'+lead+' s  ':'')+status[s.state];
  if(s.state!=='ready'||s.extent[1]<0)return;
  const active=playing||spinning;
  const key=[s.frame,m.a,m.b,m.c,m.d,m.tx,m.ty,w,h,active].join('/');

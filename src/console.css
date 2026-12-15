@@ -2,9 +2,7 @@
 .opnav {gap:clamp(0px, .75vw,15px)}
 .opnav button {font-size:14px;padding-inline:9px}
 .opactions {gap:3px}
-#systemBtn,#locale {font-size:13px;color:#afd0e0}
-#locale {border:1px solid #355165;padding:3px 7px;border-radius:5px;text-decoration:none;white-space:nowrap}
-#locale:hover {color:white}
+#systemBtn {font-size:13px;color:#afd0e0}
 .pair {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .experiment {grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr) clamp(342px,26vw,410px);gap:12px}
 .experiment #theatre {min-height:442px}

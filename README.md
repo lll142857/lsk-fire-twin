@@ -1,73 +1,93 @@
 # LSK Fire Twin
 
-**[Launch the English demo](https://lll142857.github.io/lsk-fire-twin/)** · [中文在线演示](https://lll142857.github.io/lsk-fire-twin/zh.html)
+[Open the English demo](https://lll142857.github.io/lsk-fire-twin/en.html) · [Architecture and data format](docs/architecture.md)
 
-The simulation opens at 59.5 seconds. Select **067 reroute** to watch a simulated LED change direction. The demo uses archived data and has no connection to real fire safety equipment.
+This digital twin replays a fire on Floor 1 of the LSK building. The floor plan combines IFC geometry, Fire Dynamics Simulator (FDS) output, pedestrian trajectories and virtual sensor readings. The full building provides spatial context. Fire and evacuation calculations cover Floor 1 only.
 
-一层火灾疏散数字孪生研究原型，提供中文和英文界面。用 LSK 的 IFC 几何、FDS 火场、人员轨迹和虚拟测点，比较原联算结果与浏览器里的灯控建议。整楼用于定位，联算只覆盖 1F。**仅用于仿真研究和课堂演示，不能用于现场疏散、消防控制或验收。**
+The replay opens at 59.5 seconds with LED segment 067 selected. The archived D4 command points toward stair E2. The browser recommends E1. Select **067 reroute** to see the change from 49.5 seconds.
 
-![F01 联动控制台](docs/console.png)
+![Control room at 59.5 seconds showing the recorded E2 command and the proposed E1 route for LED segment 067](docs/console.png)
 
-## 快速启动
+## Explore the simulation
 
-克隆后在仓库根目录运行下列命令。构建只需 Python 3.10 或以上版本的标准库。
+- **Control room** shows the sensor-based recommendation beside the archived command. Exclude E1, disconnect the linked air sensor or simulate a missing acknowledgment. Select **Reset** to clear overrides.
+- **Building** and **1F Evacuation** show the scheduled alert, smoke spread, door states and movement toward four stair entrances.
+- **Sensors** shows readings from 83 air sensors, 70 smoke sensors and 51 crowd sensors. Select a device to inspect its history or export a CSV file.
+- **LED Advisor** uses a short-term trend forecast and Dijkstra’s algorithm to rank routes. Its recommendations are independent of control room overrides.
+- **Compare runs** shows the recorded trajectories and outcomes for runs A and D4. **FDS library** includes heat release and arrival curves for A, D3 and D4.
+- **System** describes the five layers of the prototype. **Event log** exports a JSON snapshot of the current session.
+
+## Interpreting the results
+
+All three runs use the same F01 ignition location and 1,000 occupants. Times are measured from ignition to arrival at a stair entrance. They exclude stair descent and further travel outside the building.
+
+| Run | 50% arrived (s) | 95% arrived (s) | Last arrival (s) | Role |
+| --- | ---: | ---: | ---: | --- |
+| A | 160.90 | 334.08 | 444.08 | Baseline without LED guidance |
+| D3 | 130.40 | 257.60 | 283.40 | Forecast reference for D4 |
+| D4 | 132.00 | 256.20 | 283.70 | Recorded run with LED guidance |
+
+D4 used the D3 fire field and the later part of A to plan exit assignments. The browser uses archived D4 sensor readings up to the selected time. Changing a recommendation leaves the recorded trajectories, smoke fields, doors and arrival statistics unchanged. Evaluating a new policy requires another coupled simulation.
+
+**Research use only.** All devices and acknowledgments are simulated. The demo has no connection to building systems and cannot provide emergency instructions or establish code compliance.
+
+## Build and run offline
+
+From the repository root, use Python 3.10 or later. The build uses the standard library.
 
 ```sh
 python scripts/build.py
 ```
 
-打开 `dist/index.html`，英文版为 `dist/en.html`。两个页面共用数据文件，离线分发时请复制整个 `dist` 文件夹。推荐桌面 Chrome 或 Edge。也可以在本机运行 `python -m http.server 8000 --bind 127.0.0.1 --directory dist`。
-
-## 三分钟演示
-
-1. 启动时暂停在 59.5 s，选中 067 号灯段。原 D4 指向 E2，控制台建议指向 E1。点击「067 改向示例」，从 49.5 s 观察建议撤绿再恢复。黄色虚线表示选中段的计算路径。
-2. 封锁 E1，查看路径和方向变化。尝试断开关联空气测点、模拟丢包或误报中止。点击「恢复默认」清除干预。控制台重播会从零开始并清除干预。
-3. 打开「系统架构」查看五层状态。「火场知识库」可以切换 A、D3、D4 并拖动时间查看热释放速率。「事件与导出」提供当前模拟消息和 JSON 快照。
-4. 「整楼监测」中点击重播，观看从整楼到一层的自动联动。「传感网络」支持查点和导出 CSV。「灯控推演」独立展示预测和路径成本。「双组复盘」可追踪人员、比较指标。
-
-## 数据边界
-
-三次运行使用 F01 同一火源。每组 1,000 人，到达本层楼梯入口计为完成。时间单位为秒。
-
-| 运行 | 50% 到达 | 95% 到达 | 全部到达 | 用途 |
-| --- | ---: | ---: | ---: | --- |
-| A | 160.90 | 334.08 | 444.08 | 无灯对照，双组回放 |
-| D3 | 130.40 | 257.60 | 283.40 | 参考场，知识库曲线 |
-| D4 | 132.00 | 256.20 | 283.70 | 有灯联算，联动主视图 |
-
-D4 原策略使用 D3 预测参考，末段由 A 补齐。控制台使用截至当前时刻的 D4 虚拟读数、趋势外推和 Dijkstra。覆盖操作只改变实验输出，原始轨迹、门扇、烟气和统计结果保持不变。仅凭这些记录无法评价新策略对疏散时间的影响。
-
-组员的独立标定实验有 45 个火源场景、85 个探测器。本仓库没有该数据集、适用的 CNN 权重、云端训练服务或实体设备连接。[架构与数据契约](docs/architecture.md) 说明替代方法和后续接入位置。
-
-## 修改和验证
-
-| 路径 | 作用 |
-| --- | --- |
-| `src/console.js`、`src/console.css` | 双语控制台、架构视图、知识库、导出 |
-| `src/gateway.js` | 传感汇总、模拟状态机、回执及干预 |
-| `src/viewer/` | 原始回放、渲染、传感、策略与翻译词表 |
-| `data/` | 浏览器运行所需的归档数据与提取结果 |
-| `scripts/` | 构建、翻译及可选的原始数据导入 |
-| `tests/browser.cjs` | 中英文断网浏览器回归测试 |
-
-修改源码后重新构建。原回放界面的中文改动需同步更新 `src/viewer/en_lexicon.json` 或 `overlay_lang.json`。测试额外需要 Node.js 和 Playwright。
+Open `dist/index.html` or `dist/en.html` in Chrome or Edge. Both serve the English interface. Copy the entire `dist` directory to use it on another computer. To serve it locally, run the following command and open [localhost](http://127.0.0.1:8000/).
 
 ```sh
-python scripts/build.py
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+## Source files
+
+| Path | Contents |
+| --- | --- |
+| `src/console.js` and `src/console.css` | Control room, archive plots, session exports and layout |
+| `src/gateway.js` | Virtual device readings, alarm phases, command overrides and acknowledgments |
+| `src/viewer/` | Floor and building views, smoke rendering, sensor plots and route calculations |
+| `data/` | Derived geometry, packed simulation frames and run summaries |
+| `scripts/` | Offline build, Pages packaging and optional archive import |
+| `tests/browser.cjs` | Offline browser tests for both entry points |
+
+The original IFC files, FDS solver, restart files and full simulation source archive are separate from this repository. The independent calibration study with 45 ignition scenarios and 85 detectors is also separate. The demo uses trend extrapolation and includes no trained CNN or cloud training service.
+
+## Browser tests
+
+Run the build first, then install the test dependencies with Node.js and npm.
+
+```sh
 npm install
 npx playwright install chromium
 npm test
 ```
 
-已有 Chrome 时可用环境变量 `CHROME_PATH` 指定浏览器可执行文件，跳过浏览器安装。导入原始交付包为可选步骤，执行 `python scripts/import_archive.py <LSK_F01_Twin_Full目录>` 会覆盖 `data/` 中的派生文件。本仓库不含 FDS 求解器、原始 IFC、求解重启文件和组员 PPT。
+To use an existing Chrome installation, set `CHROME_PATH` to its executable and skip the Chromium installation.
+
+## Optional archive import
+
+The checked-in data are sufficient for the demo. To refresh them from the original F01 package, run the following commands. The import overwrites the derived files in `data/` and preserves English sensor labels by device ID.
+
+```sh
+python scripts/import_archive.py /path/to/LSK_F01_Twin_Full
+python scripts/build.py
+```
+
+The importer locates the baseline by its `results/complete/evacuations.json` file. If more than one run matches, pass `--baseline /path/to/results/complete`. Review the labels before importing a different sensor layout.
 
 ## GitHub Pages
 
-推送到 `main` 后，GitHub Actions 会重新构建并发布 `pages/`。网站首页默认英文，`zh.html` 为中文版。在线版按需加载烟雾数据，离线版仍可双击打开。要在本机预览在线版，先完成上面的构建，再运行以下命令。
+Pushes to `main` rebuild the site. The online version fetches compressed frames on demand. The root URL and `en.html` open the English viewer. Older `zh.html` bookmarks redirect to the English page. Preview this build locally after generating `dist/`.
 
 ```sh
 python scripts/build_pages.py
 python -m http.server 8000 --bind 127.0.0.1 --directory pages
 ```
 
-本仓库和演示站点均为公开访问。新增楼层几何、设备点位或模拟数据前请核对分享范围。
+The repository and Pages site are public. Check the intended release scope before adding building geometry, device locations or simulation records.

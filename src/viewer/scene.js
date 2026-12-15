@@ -32,7 +32,7 @@ function drag3(d,x,y){
  else{azimuth=d.az-x*.38;elevation=clamp(d.el+y*.3,14,86);requestDraw()}
 }
 function spin(on){
- cancelAnimationFrame(spinFrame);spinning=on;$('tour').setAttribute('aria-pressed',on);$('tour').innerHTML=ico('refresh')+(on?'停止':'环视');
+ cancelAnimationFrame(spinFrame);spinning=on;$('tour').setAttribute('aria-pressed',on);$('tour').innerHTML=ico('refresh')+(on?'Stop':'Tour');
  if(!on)return;
  $('viewPreset').value='free';let start=performance.now();
  function orbit(now){if(!spinning)return;if(now-start>=38){azimuth=(azimuth+Math.min(now-start,160)*.009)%360;start=now;requestDraw()}spinFrame=requestAnimationFrame(orbit)}
@@ -47,7 +47,7 @@ function preset3(key){
 function setup3(){
  setupVolume();
  function toggle(id,on){$(id).classList.toggle('chosen',on);$(id).setAttribute('aria-pressed',on)}
- function view(on){solid=on;spin(false);hideTip();document.body.classList.toggle('solid',on);toggle('flatBtn',!on);toggle('solidBtn',on);$('levelName').textContent=on?'一层模型':'一层平面';mapLayout()}
+ function view(on){solid=on;spin(false);hideTip();document.body.classList.toggle('solid',on);toggle('flatBtn',!on);toggle('solidBtn',on);$('levelName').textContent=on?'Floor 1':'Floor 1 plan';mapLayout()}
  $('flatBtn').onclick=()=>view(false);$('solidBtn').onclick=()=>view(true);
  for(let id of ['orbitTool','panTool'])$(id).onclick=()=>{spin(false);panMode=id==='panTool';toggle('panTool',panMode);toggle('orbitTool',!panMode)};
  $('tour').onclick=()=>spin(!spinning);$('viewPreset').onchange=e=>preset3(e.target.value);
@@ -192,7 +192,7 @@ function drawScene(i,v,p,c,w,h,dpi,camera,projection=null){
  if(probe){let [x,y]=P(probe.x,probe.y);plotProbe(c,()=>x,()=>y)}
  function ring(x,y,str){let r=clamp(s*.42,8,24);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.strokeStyle='#ffe586';c.lineWidth=2.1;c.stroke();tag(str,x,y-r-10,'#fff1a3',12)}
  if(tab===1){let {a,b}=data.leds[selected];ring(...P((a[0]+b[0])/2,(a[1]+b[1])/2),pad(selected+1))}
- if(tab===2){let xy=loc(p,uid),[x,y]=P(...(xy||p.exits[uid].slice(3)));ring(x,y-(xy&&flags.people?sprite.head:0),'#'+(uid+1)+(xy?'':' 已到达'))}
+ if(tab===2){let xy=loc(p,uid),[x,y]=P(...(xy||p.exits[uid].slice(3)));ring(x,y-(xy&&flags.people?sprite.head:0),'#'+(uid+1)+(xy?'':' Arrived'))}
  if(w>455&&h>260){
   c.save();c.translate(w-45,h-58);
   for(let [name,x,y,col] of [['X',23*m.ca,-23*m.sa*m.se,'#73e0da'],['Y',-23*m.sa,-23*m.ca*m.se,'#68acff'],['Z',0,-23*m.ce,'#cfeaff']]){

@@ -1,17 +1,43 @@
 """Extract only browser assets and F01 summaries from the original local package."""
+import argparse
 import csv
 import json
 import math
 import shutil
-import sys
 from pathlib import Path
 
-project = Path(sys.argv[1]).resolve() / "project"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("archive", type=Path)
+parser.add_argument("--baseline", type=Path, help="Path to the baseline results/complete folder")
+args = parser.parse_args()
+project = args.archive.resolve() / "project"
+baseline = args.baseline
+if baseline is None:
+    matches = list(project.glob("*/results/complete/evacuations.json"))
+    if len(matches) != 1:
+        parser.error("Expected one baseline run. Specify its results/complete folder with --baseline.")
+    baseline = matches[0].parent
 data = Path(__file__).resolve().parents[1] / "data"
 data.mkdir(exist_ok=True)
 viewer = project / "LSK_F01_Twin"
+# F01 sensor IDs are stable across archive languages. Keep the reviewed English
+# labels, but load the measurements and physical coordinates from the archive.
+sensor_path = data / "sensors.json"
+labels = {n["id"]: n for n in json.loads(sensor_path.read_bytes())["nodes"]}
+sensors = json.loads((viewer / "sensors.json").read_bytes())
+nodes = sensors["nodes"]
+if len(nodes) != len(labels) or {n["id"] for n in nodes} != labels.keys():
+    raise ValueError("Sensor IDs differ from the F01 English catalog")
+for node in nodes:
+    entry = labels[node["id"]]
+    if any(node[k] != entry[k] for k in ("type", "x", "y", "z")):
+        raise ValueError(f"Location or type changed for {node['id']}. Review its label first.")
+    for field in ("name", "kind"):
+        node[field] = entry[field]
+sensor_path.write_text(json.dumps(sensors, ensure_ascii=False, separators=(",", ":"),
+                                  allow_nan=False), encoding="utf8")
 for name in ("payload.dat", "soot.dat", "tower.dat", "fire_monitor.json",
-             "shell3d.json", "tower_edges.json", "sensors.json", "policy_map.json"):
+             "shell3d.json", "tower_edges.json", "policy_map.json"):
     shutil.copyfile(viewer / name, data / name)
 
 def read(path):
@@ -32,7 +58,7 @@ def extract(folder):
 case = read(project / "F01_D4_coupled/F01/case.json")
 library = {
     "runs": {
-        "A": extract(project / "LSK_F01_移火完整交付/results/complete"),
+        "A": extract(baseline),
         "D3": extract(project / "F01_D3_coupled/result"),
         "D4": extract(project / "F01_D4_coupled/result")
     },

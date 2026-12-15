@@ -1,4 +1,4 @@
-"""Prepare HTTP assets from a built bilingual F01 offline directory."""
+"""Prepare HTTP assets from a built English F01 offline directory."""
 import base64
 import hashlib
 import json
@@ -34,15 +34,11 @@ for name in ['payload','soot']:
 
 for name in ['console.css','console.js','library.js','gateway.js']:
     content = (source/name).read_text('utf8')
-    if name == 'console.js':
-        old = "(en?'index':'en')"
-        assert content.count(old) == 1
-        content = content.replace(old, "(en?'zh':'index')")
     write(name,content)
 
-for file in ['index.html','en.html']:
-    en = file=='en.html'
-    page = (source/file).read_text('utf8')
+# The original deployment also linked to zh.html. Keep old bookmarks working.
+def build_page():
+    page = (source/'index.html').read_text('utf8')
     tower = re.search("const packedTower='([^']+)'",page)[1]
     page = page.replace(tower,asset('tower',tower))
     page = page.replace('<head>', '<head><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">')
@@ -63,15 +59,21 @@ for file in ['index.html','en.html']:
  """)
     page = page.replace('await Promise.all(sides.map(p=>{fieldLoad(p,0);return p.cache.get(0)}));','fieldLoad(sides[1],0);await sides[1].cache.get(0);')
     page = page.replace("if(j%s.chunk>=s.chunk-4)smokeBlock(s,a+1);","if(j%s.chunk>=s.chunk-8)smokeBlock(s,a+1);")
-    msg = 'LSK · F01　/　Simulation data loads on demand' if en else 'LSK · F01　/　正在分批加载模拟数据'
-    retry = 'Reload' if en else '重新加载'
+    msg = 'LSK · F01 / Simulation data loads on demand'
+    retry = 'Reload'
     page = re.sub(r'(<div id="loading">.*?<small>).*?</small>', lambda m:m[1]+msg+'</small><button hidden class="outline" id="retryLoad" onclick="location.reload()">'+retry+'</button>',page,count=1)
-    error = 'Could not load the simulation. Check your connection and retry.' if en else '模拟数据加载失败，请检查网络后重试。'
+    error = 'Could not load the simulation. Check your connection and retry.'
     page = re.sub(r"catch\(e\)\{console.error\(e\);\$\('loadtext'\).textContent='[^']+';",lambda m:"catch(e){console.error(e);$('retryLoad').hidden=false;$('loadtext').textContent='"+error+"';",page)
     page = page.replace('<script src="./payload.js">','<script>window.addEventListener("error",()=>{document.getElementById("retryLoad").hidden=false},true)</script>\n<script src="./payload.js">')
-    page = page.replace('Local data · Works offline','F01 · Simulation').replace('本地数据 · 无需联网','F01 · 仿真数据')
+    page = page.replace('Local data · Works offline','F01 · Simulation')
     assert 'frames/tower-' in page and 'frames/' in page and 'retryLoad' in page
-    write('index.html' if en else 'zh.html',page)
+    for name in ("index.html", "en.html"):
+        write(name, page)
+    write("zh.html", '<!doctype html><html lang="en"><meta charset="utf-8">'
+          '<meta http-equiv="refresh" content="0;url=./index.html">'
+          '<title>LSK Fire Twin</title><a href="./index.html">Open the English replay</a></html>')
+
+build_page()
 files = [p for p in dest.rglob('*') if p.is_file()]
 print(len(files), "files,", sum(p.stat().st_size for p in files), "bytes")
 print("Largest asset",max(p.stat().st_size for p in files))

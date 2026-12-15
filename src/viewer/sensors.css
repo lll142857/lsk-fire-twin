@@ -31,7 +31,7 @@
 #sensorRail #stationList{min-height:0;overflow:hidden;contain:size}
 #nodeList{overflow:auto;scrollbar-width:thin;min-height:0;flex:1 1 0px;contain:size;scrollbar-color:#31536a transparent}
 #nodeList:has(>button:not([hidden])):after{display:none}
-#nodeList:after{content:"当前没有匹配的点位";display:block;text-align:center;color:#92adc3;font-size:12px;padding:13px 0}
+#nodeList:after{content:"No matching sensors";display:block;text-align:center;color:#92adc3;font-size:12px;padding:13px 0}
 #sensorRail .nodeLine{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 56px 44px;align-items:center;text-align:right;color:#95aec6;font-size:11px;gap:4px;padding:0 6px}
 #sensorRail button.nodeLine{border:0;border-bottom:1px solid #223647;font-size:12px;color:#d5e9f4;line-height:1.5;padding:7px 6px;background:transparent}
 #sensorRail button.nodeLine.chosen{background:#164051}

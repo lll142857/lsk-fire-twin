@@ -1,15 +1,15 @@
 const wireSource=__TOWER_EDGES__,doorIDs=Object.keys(data.doors),doorLog=Object.fromEntries(doorIDs.map(id=>[id,[]]));
-const dc=['#ff9e61','#60c5ff'],dn=['已关闭','已开启'];
+const dc=['#ff9e61','#60c5ff'],dn=['Closed','Open'];
 let towerLines=[],doorSegments=[],pickedDoor='E4',hoverDoor='',accessOpen=false,advPin=-1,advTargets=[],accessKey='';
 const doorStatus=(id,q=t)=>{let log=doorLog[id];return log[index(log,q,x=>x[0])]||[0,id,0]};
 async function setupOverlay(){
  towerLines=await Promise.all(wireSource.map(p=>unpack(p,Int16Array)));
  for(const row of sides[1].door)doorLog[row[1]].push(row);
  $('live').insertAdjacentHTML('afterend','<canvas id="ghost"></canvas>');
- $('eventClock').insertAdjacentHTML('beforebegin','<button id="alertSource">预警记录</button>');
+ $('eventClock').insertAdjacentHTML('beforebegin','<button id="alertSource">Alert log</button>');
  $('alertSource').onclick=alarmHistory;
- $('theatre').insertAdjacentHTML('beforeend','<div id="accessHud" hidden><div id="doorCard" hidden><div class="opline"><b>门扇反馈</b><button id="hideDoor" aria-label="关闭面板">✕</button></div><div class="opline"><select id="whichDoor" aria-label="门编号"></select><button id="findDoor">门位置</button></div><div id="doorTime"></div><div id="doorEvents"></div><small id="doorFoot"></small></div><div id="accessRow"><input id="showDoors" type="checkbox" checked aria-label="显示门状态"><button id="showHistory" title="观察门状态"></button></div></div>');
- $('floorTools').insertAdjacentHTML('beforeend','<select id="sensorScope" aria-label="测点显示" hidden><option value="linked">关联测点</option><option value="all">全部测点</option><option value="off">隐藏测点</option></select>');
+ $('theatre').insertAdjacentHTML('beforeend','<div id="accessHud" hidden><div id="doorCard" hidden><div class="opline"><b>FDS door feedback</b><button id="hideDoor" aria-label="Close panel">✕</button></div><div class="opline"><select id="whichDoor" aria-label="Door ID"></select><button id="findDoor">Locate door</button></div><div id="doorTime"></div><div id="doorEvents"></div><small id="doorFoot"></small></div><div id="accessRow"><input id="showDoors" type="checkbox" checked aria-label="Show door states"><button id="showHistory" title="Inspect doors"></button></div></div>');
+ $('floorTools').insertAdjacentHTML('beforeend','<select id="sensorScope" aria-label="Sensor overlay" hidden><option value="linked">Linked sensors</option><option value="all">All sensors</option><option value="off">Hide sensors</option></select>');
  $('whichDoor').innerHTML=[...doorIDs].sort((a,b)=>b.startsWith('E')-a.startsWith('E')||a.localeCompare(b)).map(id=>'<option>'+id+'</option>').join('');
  $('whichDoor').value=pickedDoor;
  $('showHistory').onclick=()=>inspectDoor(accessOpen?'':pickedDoor);
@@ -28,13 +28,13 @@ async function setupOverlay(){
 function alarmHistory(){
  const i=stations.findIndex(n=>n.id==='S001'),g=networks.S,clock=sootData.sides[1].times;
  const values=clock.map((_,k)=>net.soot[(k*g.count+stations[i].slot)*2]);
- const events=[[0,'起火位置'+' · '+'1003 北侧连廊'],[22,'一层预警，灯控启动'],[25,'人员开始移动']];
- for(const [limit,name] of [[1,'首次关注'],[5,'首次烟雾升高']]){
+ const events=[[0,'Fire location'+' · '+'North of 1003'],[22,'Floor 1 alert and LED activation'],[25,'Movement starts']];
+ for(const [limit,name] of [[1,'First watch'],[5,'First high smoke']]){
   const k=values.findIndex(v=>v>=limit);
   if(k>=0)events.push([clock[k],'S001 · '+name+' · '+fixed(values[k],2)+'%'])
  }
  const table=events.sort((a,b)=>a[0]-b[0]).map(([q,text])=>'<button class="logentry" data-clock="'+q+'"><b>'+fixed(q,2)+' s</b><span>'+text+'</span> ↗</button>').join('');
- dialog('预警时序与烟感读数','<p>场景在 22 秒触发预警，25 秒人员开始移动。签收仅记录查看时间。</p>'+table+'<p>烟感采用顶板下相对烟雾指数。达到 1% 显示关注，达到 5% 显示烟雾升高。这两个状态不触发本次预设预警。</p><h3>现场系统设想</h3><p>烟感异常触发复核，结合邻近空气测点和独立火警信号确认事件。确认后，预测模型根据最新测点和门状态更新火场预测，供灯控选路使用。当前演示仅按历史趋势外推，未接入深度学习模型。</p>');
+ dialog('Alert timeline and smoke readings','<p>The scenario triggers the alert at 22 s. Movement starts at 25 s. Acknowledgement only records the time.</p>'+table+'<p>Ceiling sensors report a relative smoke index. Watch starts at 1% and High smoke at 5%. Neither status triggers the scheduled alert in this run.</p><h3>Proposed deployment</h3><p>A smoke anomaly would prompt a cross-check against nearby air readings and an independent fire alarm. After confirmation, a model would use recent sensor readings and door states to forecast fire conditions for routing. This demo extrapolates recent trends. It has no trained deep learning model.</p>');
  all('.logentry').forEach(b=>b.onclick=()=>{$('dialog').close();opScene('auto');opSeek(+b.dataset.clock)})
 }
 function inspectDoor(id){
@@ -74,12 +74,12 @@ function renderAccess(c,w,h){
  if(key!==accessKey){
   accessKey=key;
   const n=doorIDs.reduce((sum,id)=>sum+doorStatus(id)[2],0);
-  opHTML('showHistory','<b>门状态</b><span style="color:'+dc[1]+'">开门数 '+n+'</span><span style="color:'+dc[0]+'">关门数 '+(doorIDs.length-n)+'</span> '+(accessOpen?'⌄':'›'));
+  opHTML('showHistory','<b>Doors</b><span style="color:'+dc[1]+'">Open '+n+'</span><span style="color:'+dc[0]+'">Closed '+(doorIDs.length-n)+'</span> '+(accessOpen?'⌄':'›'));
   if(accessOpen){
    const [q,id,a]=doorStatus(pickedDoor),history=doorLog[id].filter(r=>r[0]<=t);
-   opHTML('doorTime','<b style="color:'+dc[a]+'">'+dn[a]+'</b> · '+(q?'最近变化'+' '+fixed(q,2)+' s':'初始关闭'));
+   opHTML('doorTime','<b style="color:'+dc[a]+'">'+dn[a]+'</b> · '+(q?'Last change'+' '+fixed(q,2)+' s':'Initially closed'));
    opHTML('doorEvents',history.slice(-4).map(([time,_,st])=>'<span style="color:'+dc[st]+'">'+fixed(time,2)+' s '+dn[st]+'</span>').join(''));
-   writeOp('doorFoot',advising?'门状态来自原联算，推演假设门可打开。':'FDS · '+id+' · '+fixed(data.doors[id][4],2)+' m')
+   writeOp('doorFoot',advising?'Recorded door states. The advisor assumes doors can open.':'FDS · '+id+' · '+fixed(data.doors[id][4],2)+' m')
   }
  }
  if(!shown)return;
@@ -133,7 +133,7 @@ function hoverAccess(e){
 function refreshDoorTip(){
  if(!hoverDoor||$('pinTip').hidden)return;
  let [q,id,st]=doorStatus(hoverDoor);
- opHTML('pinTip','<b style="color:'+dc[st]+'">'+id+' · '+dn[st]+'</b><br>FDS · '+(q?fixed(q,2)+' s':'初始关闭'))
+ opHTML('pinTip','<b style="color:'+dc[st]+'">'+id+' · '+dn[st]+'</b><br>FDS · '+(q?fixed(q,2)+' s':'Initially closed'))
 }
 
 function renderAdviceSensors(c,w,h,review=null){
@@ -173,7 +173,7 @@ function renderAdviceSensors(c,w,h,review=null){
   const [x,y]=P(...currentAdvPath[j]);boxes.push([x-6,y-6,12,12])
  }
  for(const {x,y,i,color,focus} of pins.sort((a,b)=>a.y-b.y)){
-  const n=stations[i],r=readings[i],txt=n.id+' '+(r?networks[n.type].labels[r.state]:'掉线');
+  const n=stations[i],r=readings[i],txt=n.id+' '+(r?networks[n.type].labels[r.state]:'Offline');
   c.font='600 12px Segoe UI,Microsoft YaHei';let tw=c.measureText(txt).width+16;
   let candidates=[];
   for(const sign of [1,-1])for(let dy of [-45,20,-72,47,-99,74,-10,-126,101]){
@@ -197,5 +197,5 @@ function advisorHit(e){
 }
 function advSensorTip(i){
  const s=stations[i],r=advice.sensors[i],g=networks[s.type];
- opHTML('pinTip','<b style="color:'+(r?nodeColors[r.state]:'#ddd')+'">'+s.id+' · '+s.name+'</b><br>'+(r?g.fields.filter(f=>r.v[f]!=null).map(f=>metrics[f]+' '+fixed(r.v[f],precision[f])+' '+metricUnits[f]).join('<br>')+'<br>'+fixed(r.stamp,2)+' s':'掉线'))
+ opHTML('pinTip','<b style="color:'+(r?nodeColors[r.state]:'#ddd')+'">'+s.id+' · '+s.name+'</b><br>'+(r?g.fields.filter(f=>r.v[f]!=null).map(f=>metrics[f]+' '+fixed(r.v[f],precision[f])+' '+metricUnits[f]).join('<br>')+'<br>'+fixed(r.stamp,2)+' s':'Offline'))
 }

@@ -4,9 +4,9 @@ const icons={cube:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10',orbit:'M20 9a8 
 function ico(n){return '<i data-icon="'+n+'"><svg viewBox="0 0 24 24" fill="'+(['play','pause','step','back'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[n]+'"/></svg></i>'}
 all('i[data-icon]').forEach(i=>i.outerHTML=ico(i.dataset.icon));
 const data=window.f01Archive;
-const sides=data.sides,team=['无 LED','有 LED'],cols=['#ffb766','#50e1d1'],END=sides[0].stats.end_s,DONE=sides[1].stats.end_s;
+const sides=data.sides,team=['No LED','With LED'],cols=['#ffb766','#50e1d1'],END=sides[0].stats.end_s,DONE=sides[1].stats.end_s;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),fixed=(x,n=2)=>Number(x).toFixed(n),fmt=x=>x==null?'—':fixed(x)+' s',pad=x=>String(x).padStart(3,'0'),pct=(a,b)=>fixed(100*(a-b)/a,1)+'%';
-const reasons={PRE:'尚未预警，全部熄灭',END:'疏散结束，撤销通行指示',TRANSVERSE:'方向投影不足或锚点偏远',UNKNOWN_MAPPING:'路径映射未确认，保持熄灭',FIRE_ENTRY:'已知禁行入口，保持红灯',ROUTE:'下游连通，正常推荐',KEEP_ROUTE:'下游拥堵，保留既定通行方向',NO_PATH:'无路可达',LIVE_BLOCK:'当前烟场屏蔽路径',UNKNOWN_HORIZON:'预测时域不足'};
+const reasons={PRE:'Before alert, lights off',END:'Evacuation complete, guidance off',TRANSVERSE:'Poor alignment or distant anchor',UNKNOWN_MAPPING:'Unverified route mapping, lights off',FIRE_ENTRY:'Blocked entrance, keep red',ROUTE:'Route open to exit',KEEP_ROUTE:'Crowded downstream, keep direction',NO_PATH:'No exit reachable',LIVE_BLOCK:'Smoke blocks the route',UNKNOWN_HORIZON:'Forecast too short'};
 const flags={people:true,lights:true,doors:true,rooms:true,zone:true,trails:false};
 let t=100,tab=0,mode=0,lead=0,selected=26,uid=803,expanded=-1,playing=false,lastTick=0,ready=false,redraw=0,toastId=0,frame=0,follow=false,filterRoom='',manualCam=false;
 const cams=[{},{}],views=[{},{}],floor=new Path2D(),E=['E1','E2','E3','E4'],N=data.nx*data.ny;
@@ -16,7 +16,7 @@ const onholds=new Map(data.holds.map(h=>[h.person_id-1,h]));
 function index(a,q,f=x=>x){let l=0,h=a.length;while(l<h){let k=(l+h)>>1;if(f(a[k])<=q)l=k+1;else h=k}return l-1}
 const timeIndex=(a,q)=>index(a,q,r=>r[0]),control=()=>t<22||t>=DONE?-1:timeIndex(data.signals,t);
 function signal(j){if(t<22)return [0,0,null,'PRE',null];const c=data.signals[timeIndex(data.signals,t)][1][j];return t>=DONE&&c[0]!==2?[0,0,null,'END',null]:c}
-function label(c){return c[0]===2?'红灯禁行':!c[0]?'熄灭':c[1]===1?'正向绿灯':'反向绿灯'}
+function label(c){return c[0]===2?'Red':!c[0]?'Off':c[1]===1?'Forward':'Reverse'}
 const density=()=>Math.min(2,Math.max(1.5,devicePixelRatio));
 async function unpack(s,C){let raw=atob(s),a=new Uint8Array(raw.length);for(let i=0;i<a.length;i++)a[i]=raw.charCodeAt(i);let ds=new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'));return new C(await new Response(ds).arrayBuffer())}
 async function initSide(p,i){
@@ -31,7 +31,7 @@ async function initSide(p,i){
 }
 function fieldLoad(p,n){
  if(n<0||p.layer[n]||p.cache.has(n))return;
- const prom=unpack(p.fields[n],Uint8Array).then(v=>{p.layer[n]=v;p.fields[n]='';p.cache.delete(n);requestDraw()}).catch(()=>notify('烟场数据加载失败，请重新打开文件'));
+ const prom=unpack(p.fields[n],Uint8Array).then(v=>{p.layer[n]=v;p.fields[n]='';p.cache.delete(n);requestDraw()}).catch(()=>notify('Could not load fire data. Reopen the file.'));
  p.cache.set(n,prom)
 }
 function loc(p,i,q=t){
@@ -69,7 +69,7 @@ function zoom(p,ratio,px=p.w/2,py=p.h/2){
  if(follow){manualCam=true;cams.forEach(v=>v.z=z)}else setCam(c.x+dx,c.y-dy,z);requestDraw()
 }
 const fireX=(data.fire[0]+data.fire[1])/2,fireY=(data.fire[2]+data.fire[3])/2;
-const names=['CO 浓度','温度','能见度'],units=['ppm','°C','m'],ends=['0 – 20+ ppm','20 – 60+ °C','30 – 0 m'];
+const names=['CO level','Temperature','Visibility'],units=['ppm','°C','m'],ends=['0 – 20+ ppm','20 – 60+ °C','30 – 0 m'];
 const stops=[[0,38,72,106,0],[.07,46,133,183,118],[.21,45,173,169,166],[.48,247,197,73,202],[1,255,67,33,231]];
 function heat(p){
  if(mode<0)return null;
@@ -103,26 +103,26 @@ function probeStatus(){
  if(box.hidden)return;
  const {x,y,door}=probe;
  const ix=Math.floor((x-data.origin[0])/.405),iy=Math.floor((y-data.origin[1])/.405);
- let html='<div class="probetitle">'+ico('cross')+'<div><b>'+(door?'门 '+door:'火场测点')+'</b><small>XY '+fixed(x)+', '+fixed(y)+' m</small></div></div>';
+ let html='<div class="probetitle">'+ico('cross')+'<div><b>'+(door?'Door '+door:'Fire probe')+'</b><small>XY '+fixed(x)+', '+fixed(y)+' m</small></div></div>';
  sides.forEach((p,i)=>{
   const time=t+lead,k=index(p.times,time);
   let reading='';let valid=ix>=0&&iy>=0&&ix<data.nx&&iy<data.ny;
-  if(k<0||time>p.times.at(-1))reading='超出火场时域';
-  else if(!p.layer[0]||!p.layer[1]||!p.layer[2])reading='正在读取切片…';
+  if(k<0||time>p.times.at(-1))reading='Outside fire record';
+  else if(!p.layer[0]||!p.layer[1]||!p.layer[2])reading='Loading slice…';
   else{
    let raw=p.layer.map(l=>l[k*N+ix*data.ny+iy]);
-   if(!valid||raw.includes(255))reading='此处无有效烟场网格';
+   if(!valid||raw.includes(255))reading='No valid cell here';
    else reading=raw.map((v,j)=>{
     const val=[v/10,20+v/4,v/8][j];
     let hot=[v>=200,v>=160,v<24][j],prefix=v===254?'≥':(j===1&&v===0?'≤':'≈');
-    return '<span'+(hot?' class="warn"':'')+'>'+['CO','温度','能见度'][j]+' '+prefix+fixed(val,[1,2,3][j])+' '+units[j]+'</span>'
+    return '<span'+(hot?' class="warn"':'')+'>'+['CO','Temperature','Visibility'][j]+' '+prefix+fixed(val,[1,2,3][j])+' '+units[j]+'</span>'
    }).join(' ')
   }
   let open='';
-  if(door&&t<=p.times.at(-1)){open='已关';for(let [ts,id,s] of p.door){if(ts>t)break;if(door===id)open=s?'已开':'已关'}}
-  html+='<div class="readout"><div><b class="'+(i?'b':'a')+'">'+team[i]+'</b> '+open+' <small>'+(time<=p.times.at(-1)?'切片 '+fmt(p.times[k]):'')+'</small></div>'+reading+'</div>'
+  if(door&&t<=p.times.at(-1)){open='Closed';for(let [ts,id,s] of p.door){if(ts>t)break;if(door===id)open=s?'Open':'Closed'}}
+  html+='<div class="readout"><div><b class="'+(i?'b':'a')+'">'+team[i]+'</b> '+open+' <small>'+(time<=p.times.at(-1)?'Slice '+fmt(p.times[k]):'')+'</small></div>'+reading+'</div>'
  });
- box.innerHTML=html+'<button aria-label="移除测点" title="移除测点" id="removeProbe">'+ico('close')+'</button>'
+ box.innerHTML=html+'<button aria-label="Remove probe" title="Remove probe" id="removeProbe">'+ico('close')+'</button>'
 }
 function plotProbe(c,x,y){
  if(!probe)return;
@@ -139,11 +139,11 @@ function mapView(i,a){
  const X=x=>(x-cx)*s+w/2,Y=y=>(cy-y)*s+h/2;
  Object.assign(v,{w,h,s,X,Y,cx,cy});
  $('count'+i).textContent=a.n.toLocaleString('en-US');$('bar'+i).style.width=(a.n/10)+'%';$('pc'+i).textContent=fixed(a.n/10,1)+'%';
- $('badge'+i).textContent=t>=p.end?'已完成':t<25?'等待起步':'疏散中';
+ $('badge'+i).textContent=t>=p.end?'Arrived':t<25?'Waiting':'Moving';
  let meters=[.2,.5,1,2,5,10,20,50].filter(x=>x*s<(w<460?43:76)).at(-1)||.2;
  $('scale'+i).style.width=meters*s+'px';$('scale'+i).textContent=meters+' m';
  let k=index(p.times,t+lead);
- $('stamp'+i).textContent=mode<0?'1F · 平面':t+lead>p.times.at(-1)?(t>=p.end?'该组场记录结束':'超出火场时域'):!p.layer[mode]?'加载场数据…':(lead?'前瞻 +'+lead+' s  ·  ':'')+'FDS  '+fixed(p.times[k])+' s';
+ $('stamp'+i).textContent=mode<0?'1F · Plan':t+lead>p.times.at(-1)?(t>=p.end?'End of fire record':'Outside fire record'):!p.layer[mode]?'Loading field…':(lead?'Look-ahead +'+lead+' s  ·  ':'')+'FDS  '+fixed(p.times[k])+' s';
  if(solid)drawScene(i,v,p,c,w,h,dpi,camera);
  else drawPlan(i,v,p,c,w,h,dpi);
  if(i&&tab===1&&t<=DONE&&typeof renderAdviceSensors==='function')renderAdviceSensors(c,w,h,v)
@@ -224,7 +224,7 @@ function drawPlan(i,v,p,c,w,h,dpi,overhead=null){
  plotProbe(c,X,Y);
  function ring(x,y,tag){c.beginPath();c.arc(x,y,clamp(s*.32,8,20),0,Math.PI*2);c.strokeStyle='#ffe586';c.lineWidth=2.1;c.stroke();text(tag,x,y-clamp(s*.32,8,20)-10,'#fff1a3',12,700)}
  if(tab===1){let l=data.leds[selected];ring(X((l.a[0]+l.b[0])/2),Y((l.a[1]+l.b[1])/2),pad(selected+1))}
- if(active){const xy=loc(p,uid)||p.exits[uid].slice(3);ring(X(xy[0]),Y(xy[1]),'#'+(uid+1)+(p.exits[uid][0]<=t?' 已到达':''))}
+ if(active){const xy=loc(p,uid)||p.exits[uid].slice(3);ring(X(xy[0]),Y(xy[1]),'#'+(uid+1)+(p.exits[uid][0]<=t?' Arrived':''))}
 }
 function showTip(e,html){
  const el=$('tip');el.innerHTML=html;el.hidden=false;
@@ -257,9 +257,9 @@ function bindMap(i){
   if(playing)return;
   let [x,y]=pos(e),hit=findAt(v,x,y);
   if(hit){el.style.cursor='pointer';let [kind,j]=hit;
-   if(kind==='lamp'){let sig=signal(j);showTip(e,'<b>'+data.leds[j].id+' · '+label(sig)+'</b><br>'+reasons[sig[3]]+' '+(sig[2]||'')+'<br>点击查看决策')}
-   if(kind==='user'){let r=sample(p,j);showTip(e,'<b>'+team[i]+'　#'+(j+1)+' · '+data.room[j]+'</b><br>目标 '+(r.goal?'E'+r.goal:'待定')+'　'+fixed(r.co)+' ppm　'+fixed(r.temp,1)+' °C<br>点击对比两组轨迹')}
-   if(kind==='door')showTip(e,'<b>'+j+'</b>　'+(p.open[j]?'已开启':'已关闭'))
+   if(kind==='lamp'){let sig=signal(j);showTip(e,'<b>'+data.leds[j].id+' · '+label(sig)+'</b><br>'+reasons[sig[3]]+' '+(sig[2]||'')+'<br>View decision')}
+   if(kind==='user'){let r=sample(p,j);showTip(e,'<b>'+team[i]+' #'+(j+1)+' · '+data.room[j]+'</b><br>Target '+(r.goal?'E'+r.goal:'Pending')+' '+fixed(r.co)+' ppm '+fixed(r.temp,1)+' °C<br>Compare both tracks')}
+   if(kind==='door')showTip(e,'<b>'+j+'</b> '+(p.open[j]?'Open':'Closed'))
    return
   }
   el.style.cursor='grab';hideTip();
@@ -267,7 +267,7 @@ function bindMap(i){
    const coord=ground(v,x,y);
    let ix=Math.floor((coord[0]-data.origin[0])/.405),iy=Math.floor((coord[1]-data.origin[1])/.405);
    if(ix>=0&&iy>=0&&ix<data.nx&&iy<data.ny){let k=index(p.times,t+lead),val=p.layer[mode][k*N+ix*data.ny+iy];
-    if(val<255)showTip(e,names[mode]+'　<b>'+(val===254?'≥':'≈')+fixed([val/10,20+val/4,val/8][mode],2)+' '+units[mode]+'</b><br>火场切片 '+fmt(p.times[k]))
+    if(val<255)showTip(e,names[mode]+' <b>'+(val===254?'≥':'≈')+fixed([val/10,20+val/4,val/8][mode],2)+' '+units[mode]+'</b><br>Fire slice '+fmt(p.times[k]))
    }
   }
  };
@@ -283,55 +283,55 @@ function bindMap(i){
 }
 
 function cardTitle(icon,title,extra=''){return '<div class="cardtitle">'+ico(icon)+title+extra+'</div>'}
-const pair='<div class="legendpair"><span class="a">无 LED</span><span class="b">有 LED</span></div>';
+const pair='<div class="legendpair"><span class="a">No LED</span><span class="b">With LED</span></div>';
 const table=(head,rows,cls='')=>'<table class="'+cls+'"><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 function mapHTML(i){
- return '<section class="card map '+(i?'led':'')+'" id="map'+i+'"><div class="head"><div class="caption"><span class="dot"></span>'+team[i]+'<span class="badge" id="badge'+i+'"></span></div><div class="progress"><span>已到达</span><strong id="count'+i+'"></strong><span>/ 1,000</span><div class="meter"><span id="bar'+i+'"></span></div><b id="pc'+i+'"></b></div><button data-expand="'+i+'" title="单图 / 双图" aria-label="'+team[i]+' 切换单图">'+ico('expand')+'</button></div><div class="viewport"><canvas class="plan" id="canvas'+i+'" aria-label="'+team[i]+' 人员与火场"></canvas><div class="maptools"><button data-zoom="1.35" title="放大" aria-label="放大">'+ico('plus')+'</button><button data-zoom=".74" title="缩小" aria-label="缩小">'+ico('minus')+'</button></div><div class="stamp" id="stamp'+i+'"></div><div class="scale" id="scale'+i+'"></div></div></section>'
+ return '<section class="card map '+(i?'led':'')+'" id="map'+i+'"><div class="head"><div class="caption"><span class="dot"></span>'+team[i]+'<span class="badge" id="badge'+i+'"></span></div><div class="progress"><span>Arrived</span><strong id="count'+i+'"></strong><span>/ 1,000</span><div class="meter"><span id="bar'+i+'"></span></div><b id="pc'+i+'"></b></div><button data-expand="'+i+'" title="Single / dual view" aria-label="'+team[i]+' Single view">'+ico('expand')+'</button></div><div class="viewport"><canvas class="plan" id="canvas'+i+'" aria-label="'+team[i]+' People and fire"></canvas><div class="maptools"><button data-zoom="1.35" title="Zoom in" aria-label="Zoom in">'+ico('plus')+'</button><button data-zoom=".74" title="Zoom out" aria-label="Zoom out">'+ico('minus')+'</button></div><div class="stamp" id="stamp'+i+'"></div><div class="scale" id="scale'+i+'"></div></div></section>'
 }
 function mapLayout(){
  $('workspace').hidden=tab===3;document.body.classList.toggle('analysing',tab===3);$('probe').hidden=!probe||tab===3;
  $('workspace').className=tab===1?'focused ledmode':tab===2?'focused':'';
  $('maps').classList.toggle('single',expanded>=0||tab===1);
  for(let i=0;i<2;i++){$('map'+i).hidden=tab===1?!i:expanded>=0&&i!==expanded;
- let b=pick('[data-expand]',$('map'+i));b.hidden=tab===1;b.innerHTML=ico(expanded>=0?'grid':'expand');b.title=expanded>=0?'恢复双组对照':'单图查看'}
+ let b=pick('[data-expand]',$('map'+i));b.hidden=tab===1;b.innerHTML=ico(expanded>=0?'grid':'expand');b.title=expanded>=0?'Compare runs':'Single view'}
  $('inspect').hidden=tab===0||tab===3;$('analysis').hidden=tab!==3;$('metrics').hidden=tab===3;
  pick('.toolbar').hidden=tab===3;pick('.mapstrip').hidden=tab===3;$('menu').hidden=true;
  $('modelbar').hidden=!solid||tab===3;
- $('hint').textContent=solid?'拖动旋转　右键平移　滚轮缩放　单击取点':tab===1?'点击灯带选择　·　滚轮缩放':tab===2?'黄色环标出同一人员　·　路线截至当前时刻':'滚轮缩放　拖动平移　点击人员、灯带或空白处测点';
+ $('hint').textContent=solid?'Drag to orbit, right-drag to pan, scroll to zoom, click to sample':tab===1?'Select an LED segment · Scroll to zoom':tab===2?'Yellow rings mark the same person · Tracks end at the current time':'Scroll to zoom, drag to pan, click a person, LED or point';
  requestDraw()
 }
 function legend(){
  let r=[];
- if(mode>=0)r.push('<b class="bar"></b>'+names[mode]+' '+ends[mode]+(lead?' · 前瞻 '+lead+' s':''));
- if(flags.zone)r.push('<b class="flame"></b>火源及 4 m 禁行区');
- if(flags.people)r.push('<i style="background:'+cols[0]+';width:7px;height:7px;border-radius:50%"></i><i style="background:'+cols[1]+';width:7px;height:7px;border-radius:50%"></i>人员');
- if(flags.lights)r.push('<i style="background:#51f6a1"></i>通行','<i style="background:#ff4e63"></i>禁行','<i style="background:#7790a5"></i>熄灭');
- if(flags.doors)r.push('<i style="background:#55baff"></i>开门','<i style="background:#fa9560"></i>关门');
+ if(mode>=0)r.push('<b class="bar"></b>'+names[mode]+' '+ends[mode]+(lead?' · Look-ahead '+lead+' s':''));
+ if(flags.zone)r.push('<b class="flame"></b>Fire and 4 m exclusion zone');
+ if(flags.people)r.push('<i style="background:'+cols[0]+';width:7px;height:7px;border-radius:50%"></i><i style="background:'+cols[1]+';width:7px;height:7px;border-radius:50%"></i>People');
+ if(flags.lights)r.push('<i style="background:#51f6a1"></i>Go','<i style="background:#ff4e63"></i>Stop','<i style="background:#7790a5"></i>Off');
+ if(flags.doors)r.push('<i style="background:#55baff"></i>Open','<i style="background:#fa9560"></i>Closed');
  $('legend').innerHTML=r.map(x=>'<span>'+x+'</span>').join('');
 }
 function lightUI(){
- $('inspect').innerHTML=cardTitle('bulb','灯带决策','<small id="lampclock"></small>')+
- '<div class="srow" id="lightTotals"></div><div class="search"><select id="lamp" aria-label="选择灯带">'+data.leds.map((l,j)=>'<option value="'+j+'">'+l.id+'　'+l.zone+'</option>').join('')+'</select><button id="lightFocus">定位</button></div>'+
- '<div class="toggles">'+[1,26,27,80,96].map(j=>'<button data-led="'+(j-1)+'">'+pad(j)+'</button>').join('')+'</div><div id="ldesc"></div><hr>'+cardTitle('door','有 LED · 出口队列')+'<div id="queues"></div><p class="checkline">队尾时刻按当前人流估计。灯段预计通过时刻还考虑从该灯段走到出口的时间。绿色表示方向，人员模型另行执行限流。</p>';
+ $('inspect').innerHTML=cardTitle('bulb','LED decisions','<small id="lampclock"></small>')+
+ '<div class="srow" id="lightTotals"></div><div class="search"><select id="lamp" aria-label="Select LED strip">'+data.leds.map((l,j)=>'<option value="'+j+'">'+l.id+' '+l.zone+'</option>').join('')+'</select><button id="lightFocus">Locate</button></div>'+
+ '<div class="toggles">'+[1,26,27,80,96].map(j=>'<button data-led="'+(j-1)+'">'+pad(j)+'</button>').join('')+'</div><div id="ldesc"></div><hr>'+cardTitle('door','With LED · Exit queues')+'<div id="queues"></div><p class="checkline">The tail ETA estimates when the last person in line will pass. Segment estimates include walking time to the exit. Green shows the direction. The crowd model controls entry separately.</p>';
  $('lamp').value=selected;$('lamp').onchange=e=>focusLed(+e.target.value);$('lightFocus').onclick=()=>focusLed(selected)
 }
 const row=(k,v)=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';
 function drawLight(){
  let j=control(),q=j<0?[]:data.queues.slice(j*4,j*4+4),[s,d,g,r,eta]=signal(selected),l=data.leds[selected],queue=q.find(x=>x[1]===g);
- $('lampclock').textContent=j>=0?'指令 '+fmt(data.signals[j][0]):t<22?'预警前':'结束状态';
+ $('lampclock').textContent=j>=0?'Command '+fmt(data.signals[j][0]):t<22?'Before alert':'Final state';
  let counts=[0,0,0];data.leds.forEach((_,i)=>counts[signal(i)[0]]++);
- $('lightTotals').innerHTML='<span style="color:#57ee97">通行 <b>'+counts[1]+'</b></span><span class="warn">禁行 <b>'+counts[2]+'</b></span><span class="muted">熄灭 <b>'+counts[0]+'</b></span>';
+ $('lightTotals').innerHTML='<span style="color:#57ee97">Go <b>'+counts[1]+'</b></span><span class="warn">Stop <b>'+counts[2]+'</b></span><span class="muted">Off <b>'+counts[0]+'</b></span>';
  all('[data-led]').forEach(b=>b.classList.toggle('active',+b.dataset.led===selected));
- $('ldesc').innerHTML='<div class="status '+(s===0?'off':s===2?'red':'')+'"><strong>'+label([s,d])+'　'+(d>0?'起点 → 终点':d<0?'终点 → 起点':'')+'</strong>'+reasons[r]+'<br><small>'+r+'　('+s+', '+d+')</small></div>'+
- row('目标出口',g||'—')+row('灯段预计通过时刻',fmt(eta))+row('该出口预计队尾时刻',fmt(queue?.[6]))+
- '<div class="muted">起点　'+l.a.map(x=>fixed(x,3)).join(', ')+' m<br>终点　'+l.b.map(x=>fixed(x,3)).join(', ')+' m</div>';
- $('queues').innerHTML=q.length?'<table class="smalltable"><thead><tr><th>出口</th><th>近门</th><th>人/秒</th><th>暂缓</th><th>队尾 / s</th></tr></thead><tbody>'+q.map(x=>'<tr class="'+(g===x[1]?'selected':'')+'"><td><button data-exit="'+x[1]+'">'+x[1]+(x[7]?'<span class="warn"> 堵</span>':'')+'</button></td><td>'+x[3]+'</td><td>'+fixed(x[5])+'</td><td>'+x[8]+'</td><td>'+fixed(x[6],1)+'</td></tr>').join('')+'</tbody></table>':'<small>'+(t<22?'预警后开始记录队列':'人员已全部到达')+'</small>'
+ $('ldesc').innerHTML='<div class="status '+(s===0?'off':s===2?'red':'')+'"><strong>'+label([s,d])+' '+(d>0?'Start → End':d<0?'End → Start':'')+'</strong>'+reasons[r]+'<br><small>'+r+' ('+s+', '+d+')</small></div>'+
+ row('Target exit',g||'—')+row('Segment ETA',fmt(eta))+row('Exit tail ETA',fmt(queue?.[6]))+
+ '<div class="muted">Start '+l.a.map(x=>fixed(x,3)).join(', ')+' m<br>End '+l.b.map(x=>fixed(x,3)).join(', ')+' m</div>';
+ $('queues').innerHTML=q.length?'<table class="smalltable"><thead><tr><th>Exit</th><th>Nearby</th><th>pers/s</th><th>Held</th><th>Tail / s</th></tr></thead><tbody>'+q.map(x=>'<tr class="'+(g===x[1]?'selected':'')+'"><td><button data-exit="'+x[1]+'">'+x[1]+(x[7]?'<span class="warn"> Jam</span>':'')+'</button></td><td>'+x[3]+'</td><td>'+fixed(x[5])+'</td><td>'+x[8]+'</td><td>'+fixed(x[6],1)+'</td></tr>').join('')+'</tbody></table>':'<small>'+(t<22?'Queue records start at the alert':'Everyone has arrived')+'</small>'
 }
 function personUI(){
- $('inspect').innerHTML=cardTitle('person','人员追踪','<small>同一人员 · 两组对照</small>')+
- '<form class="search" id="findform"><input id="pid" type="number" required min="1" max="1000" step="1" placeholder="输入编号 1–1000" aria-label="人员编号"><button type="submit">定位</button><button type="button" id="follow">跟随</button></form>'+
- '<div class="search"><select id="room" aria-label="出发房间"><option value="">全部房间</option>'+Array.from(new Set(data.room)).sort().map(x=>'<option>'+x+'</option>').join('')+'</select><select aria-label="选择人员" id="who"></select></div>'+
- '<div class="toggles"><button data-watch="859">859 · 无 LED</button><button data-watch="804">804 · 有 LED</button><button data-watch="266">266 · 门区</button></div><hr><div id="udesc"></div>';
+ $('inspect').innerHTML=cardTitle('person','Track people','<small>Same person across runs</small>')+
+ '<form class="search" id="findform"><input id="pid" type="number" required min="1" max="1000" step="1" placeholder="Enter ID 1–1000" aria-label="Person ID"><button type="submit">Locate</button><button type="button" id="follow">Follow</button></form>'+
+ '<div class="search"><select id="room" aria-label="Origin room"><option value="">All rooms</option>'+Array.from(new Set(data.room)).sort().map(x=>'<option>'+x+'</option>').join('')+'</select><select aria-label="Select person" id="who"></select></div>'+
+ '<div class="toggles"><button data-watch="859">859 · No LED</button><button data-watch="804">804 · LED</button><button data-watch="266">266 · Door</button></div><hr><div id="udesc"></div>';
  $('findform').onsubmit=e=>{e.preventDefault();pickUser(+$('pid').value-1)};
  $('follow').onclick=()=>{follow=!follow;manualCam=false;requestDraw()};
  $('room').onchange=e=>{filterRoom=e.target.value;pickUser(filterRoom?data.room.indexOf(filterRoom):uid)};
@@ -340,29 +340,29 @@ function personUI(){
 }
 function fillUsers(){
  if(filterRoom&&filterRoom!==data.room[uid])filterRoom='';
- $('room').value=filterRoom;$('who').innerHTML=data.room.map((room,i)=>!filterRoom||room===filterRoom?'<option value="'+i+'">#'+(i+1)+'　'+room+'</option>':'').join('');$('who').value=uid;$('pid').value=uid+1
+ $('room').value=filterRoom;$('who').innerHTML=data.room.map((room,i)=>!filterRoom||room===filterRoom?'<option value="'+i+'">#'+(i+1)+' '+room+'</option>':'').join('');$('who').value=uid;$('pid').value=uid+1
 }
 function pickUser(n){if(!Number.isInteger(n)||n<0||n>999)return;uid=n;follow=true;manualCam=false;fillUsers();requestDraw()}
 function drawUser(){
- $('follow').textContent=follow?'取消跟随':'跟随';$('follow').classList.toggle('active',follow);
+ $('follow').textContent=follow?'Unfollow':'Follow';$('follow').classList.toggle('active',follow);
  let values=sides.map(p=>sample(p,uid));
  const pairRow=(title,fn)=>[title,...values.map((v,i)=>fn(v,sides[i],i))];
  let link=contact[uid],k=timeIndex(link,t),h=onholds.get(uid);
- let text=k<0?'截至当前时刻尚未登记匹配灯段。':'最近匹配 '+pad(link[k][2])+' 号灯，目标 '+link[k][4]+'，登记于 '+fmt(link[k][0])+'。';
- if(h&&t>=h.start_s)text+=t<h.release_s?' 当前受限流控制。':' 限流暂停 '+fixed(h.wait_s,1)+' s。';
- $('udesc').innerHTML='<div class="flex"><b class="lightnumber">#'+(uid+1)+'</b><span class="badge">'+data.room[uid]+' 出发</span></div>'+
- table(['指标','无 LED','有 LED'],[
- pairRow('状态',(v,p)=>v.done?'已到达':t<25?'等待':'在场'),
- pairRow('目标 / 到达出口',(v,p)=>v.done?'E'+p.exits[uid][2]:v.goal?'E'+v.goal:'待定'),
- pairRow('采样时刻 / s',v=>v.done?'—':fixed(v.at,1)),
+ let text=k<0?'No LED assigned yet.':'Latest LED '+pad(link[k][2])+', target '+link[k][4]+', at '+fmt(link[k][0])+'.';
+ if(h&&t>=h.start_s)text+=t<h.release_s?' Flow control active.':' Held for '+fixed(h.wait_s,1)+' s.';
+ $('udesc').innerHTML='<div class="flex"><b class="lightnumber">#'+(uid+1)+'</b><span class="badge">'+data.room[uid]+' departure</span></div>'+
+ table(['Metric','No LED','With LED'],[
+ pairRow('Status',(v,p)=>v.done?'Arrived':t<25?'Waiting':'On floor'),
+ pairRow('Target / exit',(v,p)=>v.done?'E'+p.exits[uid][2]:v.goal?'E'+v.goal:'Pending'),
+ pairRow('Sample / s',v=>v.done?'—':fixed(v.at,1)),
  pairRow('CO / ppm',v=>v.done?'—':fixed(v.co)+(v.est?'*':'')),
- pairRow('温度 / °C',v=>v.done?'—':fixed(v.temp,1)+(v.est?'*':'')),
- pairRow('能见度 / m',v=>v.done?'—':fixed(v.vis,1)+(v.est?'*':'')),
- pairRow('累计 CO / ppm·s',v=>fixed(v.dc)),
- pairRow('正温升 / °C·s',v=>fixed(v.dh)),
- pairRow('首次入 4 m 区',(v,p)=>p.first[uid]<0||p.first[uid]>t?'—':fmt(p.first[uid])),
- pairRow('到达时刻 / s',(v,p)=>'<button data-seek="'+p.exits[uid][0]+'">'+fixed(p.exits[uid][0])+'</button>')
- ],'smalltable')+'<div class="status"><strong>有 LED · 指引记录</strong>'+text+'</div><div class="muted">点击到达时刻跳转。到达时间来自完整记录，其余数据截至当前。* 为边界估算。人员已到达时标记停在楼梯入口。</div>'
+ pairRow('Temp / °C',v=>v.done?'—':fixed(v.temp,1)+(v.est?'*':'')),
+ pairRow('Visibility / m',v=>v.done?'—':fixed(v.vis,1)+(v.est?'*':'')),
+ pairRow('CO dose / ppm·s',v=>fixed(v.dc)),
+ pairRow('Heat / °C·s',v=>fixed(v.dh)),
+ pairRow('First in 4 m zone',(v,p)=>p.first[uid]<0||p.first[uid]>t?'—':fmt(p.first[uid])),
+ pairRow('Arrival / s',(v,p)=>'<button data-seek="'+p.exits[uid][0]+'">'+fixed(p.exits[uid][0])+'</button>')
+ ],'smalltable')+'<div class="status"><strong>With LED · Guidance record</strong>'+text+'</div><div class="muted">Select an arrival time to jump there. Arrival times use the full record. Other data stop at the current time. An asterisk marks a boundary estimate. Markers stay at the stairs after arrival.</div>'
 }
 function switchTab(n){
  spin(false);
@@ -391,7 +391,7 @@ function chart(el,series,max,unit,step=1){
  el.chart={series,unit,x0,r,step};
  if(!el.bound){
   el.bound=true;let at=e=>clamp((e.clientX-el.getBoundingClientRect().left-el.chart.x0)/(el.chart.r-el.chart.x0)*END,0,END);
-  el.onpointermove=e=>{let {series,unit,step}=el.chart,q=at(e),k=Math.round(q/step);showTip(e,'<b>'+fmt(Math.min(k*step,END))+'</b><br>'+series.map((s,i)=>'<span class="'+(i?'b':'a')+'">'+team[i]+'　'+fixed(s[k],unit==='人'?0:2)+' '+unit+'</span>').join('<br>'))};
+  el.onpointermove=e=>{let {series,unit,step}=el.chart,q=at(e),k=Math.round(q/step);showTip(e,'<b>'+fmt(Math.min(k*step,END))+'</b><br>'+series.map((s,i)=>'<span class="'+(i?'b':'a')+'">'+team[i]+' '+fixed(s[k],unit==='people'?0:2)+' '+unit+'</span>').join('<br>'))};
   el.onpointerleave=hideTip;el.onclick=e=>setTime(at(e))
  }
 }
@@ -399,24 +399,24 @@ const axis=Array.from({length:Math.ceil(END*2)+1},(_,j)=>Math.min(j/2,END));
 const series=sides.map(p=>axis.map(x=>timeIndex(p.events,x)+1));
 let doses;
 function drawMetrics(arr){
- chart($('trend'),series,1000,'人',.5);
- $('exits').innerHTML='<div class="exitrow"><span>出口</span><span></span><span class="a">无 LED</span><span class="b">有 LED</span></div>'+E.map((e,g)=>'<div class="exitrow"><button data-exit="'+e+'" title="定位 '+e+'">'+e+'</button><div>'+arr.map((a,i)=>'<div class="trackbar"><span style="width:'+100*a.ex[g]/400+'%;background:'+cols[i]+'"></span></div>').join('')+'</div><b class="a">'+arr[0].ex[g]+'</b><b class="b">'+arr[1].ex[g]+'</b></div>').join('');
- $('risk').innerHTML=table(['指标','无 LED','有 LED'],[['在场人数',...arr.map(a=>1000-a.n)],['人均 CO / ppm·s',...arr.map(a=>fixed(a.co))],['人均正温升 / °C·s',...arr.map(a=>fixed(a.heat))],['进入 4 m 区 / 人',...arr.map(a=>a.inside)]])
+ chart($('trend'),series,1000,'people',.5);
+ $('exits').innerHTML='<div class="exitrow"><span>Exit</span><span></span><span class="a">No LED</span><span class="b">With LED</span></div>'+E.map((e,g)=>'<div class="exitrow"><button data-exit="'+e+'" title="Locate '+e+'">'+e+'</button><div>'+arr.map((a,i)=>'<div class="trackbar"><span style="width:'+100*a.ex[g]/400+'%;background:'+cols[i]+'"></span></div>').join('')+'</div><b class="a">'+arr[0].ex[g]+'</b><b class="b">'+arr[1].ex[g]+'</b></div>').join('');
+ $('risk').innerHTML=table(['Metric','No LED','With LED'],[['Remaining',...arr.map(a=>1000-a.n)],['Mean CO / ppm·s',...arr.map(a=>fixed(a.co))],['Mean heat / °C·s',...arr.map(a=>fixed(a.heat))],['In 4 m zone',...arr.map(a=>a.inside)]])
 }
 function showAnalysis(){
  const [a,b]=sides.map(p=>p.stats);
  if(!doses)doses=sides.map(p=>axis.map(q=>stats(p,q).co));
  let headline=(name,big,sub)=>'<div class="card headline"><div class="muted">'+name+'</div><strong>'+big+'</strong><small>'+sub+'</small></div>';
- $('analysis').innerHTML='<div class="flex pageheading"><div><h2>全程疏散结果</h2><small>相同初始人群与火源　·　各组独立联算　·　以下结果覆盖全程</small></div><button class="outline" id="overview">返回总览</button></div>'+
- '<div class="statsgrid">'+headline('全部到达时间缩短',fixed(a.end_s-b.end_s)+' s',fixed(a.end_s)+' s → '+fixed(b.end_s)+' s')+headline('人均累计 CO 降低',pct(a.co_ppm_s.mean,b.co_ppm_s.mean),fixed(a.co_ppm_s.mean)+' → '+fixed(b.co_ppm_s.mean)+' ppm·s')+headline('人均正温升积分降低',pct(a.heat_C_s.mean,b.heat_C_s.mean),fixed(a.heat_C_s.mean)+' → '+fixed(b.heat_C_s.mean)+' °C·s')+headline('进入火源 4 m 区人数','102 → 0','按人员中心点轨迹去重')+'</div>'+
- '<div class="dual"><section class="card">'+cardTitle('flow','累计到达人数',pair)+'<canvas class="spark bigchart" id="finishChart"></canvas></section><section class="card">'+cardTitle('pulse','人均累计 CO 暴露 · ppm·s',pair)+'<canvas class="spark bigchart" id="doseChart"></canvas></section></div>'+
- '<div class="dual"><section class="card">'+cardTitle('chart','全程指标')+table(['指标','无 LED','有 LED'],[
- ['到达人数','1,000','1,000'],...['t50','t95','t100'].map((k,i)=>[['50% 到达 / s','95% 到达 / s','全部到达 / s'][i],fixed(a[k]),fixed(b[k])]),
- ...[['co_ppm_s','累计 CO / ppm·s'],['heat_C_s','正温升积分 / °C·s']].flatMap(([k,n])=>[['mean','人均'],['p95','P95 '],['max','最大']].map(([v,m])=>[m+n,fixed(a[k][v]),fixed(b[k][v])])),
- ['更换出口 / 次',a.exit_changes,b.exit_changes],['折返 / 次',a.turns,b.turns],['近距离反向运动 / 人对·s',a.opposing_pair_s,b.opposing_pair_s]
- ],'compare')+'</section><section class="card">'+cardTitle('door','各出口到达情况')+
- table(['楼梯','无 LED / 人','有 LED / 人','无 LED 末人 / s','有 LED 末人 / s'],E.map((e,i)=>['<button data-exit="'+e+'">'+e+'</button>',a.stair_counts[e],b.stair_counts[e],...sides.map(p=>fixed(p.exitTimes[i].at(-1)))]),'compare')+
- '<hr><h3>重点复核</h3><p>有 LED 组人均累计 CO 较低，但 190 人的累计 CO 高于无 LED 组，413 人较低。其余人员的差值在 0.0001 ppm·s 以内。</p><div class="toggles" style="margin:12px 0"><button data-watch="804">804 号高暴露</button><button data-watch="266">266 号门口往返</button><button data-watch="859">859 号高暴露</button></div><p>有 LED 组使用预测分流、集中分配、队列控制并假设人员服从。该对比描述两种场景的总体差异，无法单独归因于灯具。近距离反向运动按 1.2 m 内、双方移动且夹角超过 120° 的人对累计，作为冲突代理指标。</p></section></div>';
+ $('analysis').innerHTML='<div class="flex pageheading"><div><h2>Evacuation results</h2><small>Same initial population and fire · Independent coupled runs · Full records</small></div><button class="outline" id="overview">Overview</button></div>'+
+ '<div class="statsgrid">'+headline('Faster completion',fixed(a.end_s-b.end_s)+' s',fixed(a.end_s)+' s → '+fixed(b.end_s)+' s')+headline('Lower mean CO dose',pct(a.co_ppm_s.mean,b.co_ppm_s.mean),fixed(a.co_ppm_s.mean)+' → '+fixed(b.co_ppm_s.mean)+' ppm·s')+headline('Lower mean heat dose',pct(a.heat_C_s.mean,b.heat_C_s.mean),fixed(a.heat_C_s.mean)+' → '+fixed(b.heat_C_s.mean)+' °C·s')+headline('People in 4 m zone','102 → 0','Unique people by center position')+'</div>'+
+ '<div class="dual"><section class="card">'+cardTitle('flow','Cumulative arrivals',pair)+'<canvas class="spark bigchart" id="finishChart"></canvas></section><section class="card">'+cardTitle('pulse','Mean CO exposure · ppm·s',pair)+'<canvas class="spark bigchart" id="doseChart"></canvas></section></div>'+
+ '<div class="dual"><section class="card">'+cardTitle('chart','Full-run metrics')+table(['Metric','No LED','With LED'],[
+ ['Arrivals','1,000','1,000'],...['t50','t95','t100'].map((k,i)=>[['50% arrived / s','95% arrived / s','All arrived / s'][i],fixed(a[k]),fixed(b[k])]),
+ ...[['co_ppm_s','CO dose / ppm·s'],['heat_C_s','Heat dose / °C·s']].flatMap(([k,n])=>[['mean','Mean '],['p95','P95 '],['max','Peak ']].map(([v,m])=>[m+n,fixed(a[k][v]),fixed(b[k][v])])),
+ ['Exit changes',a.exit_changes,b.exit_changes],['Reversals',a.turns,b.turns],['Opposing motion / pair·s',a.opposing_pair_s,b.opposing_pair_s]
+ ],'compare')+'</section><section class="card">'+cardTitle('door','Arrivals by exit')+
+ table(['Stairs','No LED','With LED','Last, no LED / s','Last, LED / s'],E.map((e,i)=>['<button data-exit="'+e+'">'+e+'</button>',a.stair_counts[e],b.stair_counts[e],...sides.map(p=>fixed(p.exitTimes[i].at(-1)))]),'compare')+
+ '<hr><h3>Cases to review</h3><p>Mean CO exposure fell in the LED run. For 190 people it rose, for 413 it fell, and for the rest it changed by at most 0.0001 ppm·s.</p><div class="toggles" style="margin:12px 0"><button data-watch="804">#804 High exposure</button><button data-watch="266">#266 Door reversals</button><button data-watch="859">#859 High exposure</button></div><p>The LED run combined forecast routing, centralized allocation and queue control with full compliance. The results compare the two scenarios. They cannot isolate the effect of the lights alone. The conflict indicator counts seconds when two moving people are within 1.2 m and their headings differ by more than 120°.</p></section></div>';
  $('overview').onclick=()=>switchTab(0)
 }
 
@@ -425,8 +425,8 @@ function render(){
  if(!ready)return;
  if(document.activeElement!==$('time'))$('time').value=fixed(t);
  $('seek').value=t;$('seek').style.setProperty('--at',100*t/END+'%');
- $('phase').textContent=t<22?'预警前':t<25?'已预警':t<DONE?'疏散中':t<END?'有 LED 已完成':'全部完成';
- if(tab===3){chart($('finishChart'),series,1000,'人',.5);chart($('doseChart'),doses,80,'ppm·s',.5);return}
+ $('phase').textContent=t<22?'Before alert':t<25?'Alert active':t<DONE?'Moving':t<END?'LED run complete':'Both complete';
+ if(tab===3){chart($('finishChart'),series,1000,'people',.5);chart($('doseChart'),doses,80,'ppm·s',.5);return}
  if(tab===2&&follow)locatePerson();
  const values=sides.map(p=>stats(p));
  if(tab===1)drawLight();
@@ -441,26 +441,26 @@ function toFile(name,rows){
 }
 function download(k){
  if(k===0){
- let rows=[['时刻_s','组别','到达人数','在场人数',...E,'累计进入4m区人数','人均累计CO_ppm_s','人均正温升积分_C_s']];
+ let rows=[['Time_s','Scenario','Arrivals','Remaining',...E,'People_in_4m_zone','Mean_CO_dose_ppm_s','Mean_heat_dose_C_s']];
  for(let q of axis)sides.forEach((p,i)=>{let v=stats(p,q);rows.push([q,team[i],v.n,1000-v.n,...v.ex,v.inside,fixed(v.co,5),fixed(v.heat,5)])});
- toFile('双组时序',rows)}
+ toFile('Run_history',rows)}
  if(k===1){
- let rows=[['人员ID','出发房间',...team.flatMap(n=>['出口','到达_s','首次入4m区_s','累计CO_ppm_s','正温升积分_C_s'].map(x=>n+'_'+x))]];
- data.room.forEach((r,j)=>rows.push([j+1,r,...sides.flatMap(p=>{let v=sample(p,j,END);return ['E'+p.exits[j][2],p.exits[j][0],p.first[j]<0?'':fixed(p.first[j]),fixed(v.dc,5),fixed(v.dh,5)]})]));toFile('逐人全程对照',rows)}
- if(k===2){let rows=[['时刻_s','灯号','分区','显示状态','方向','目标出口','原因','灯段预计通过时刻_s']];for(let [t,row] of data.signals)row.forEach((c,i)=>rows.push([t,data.leds[i].id,data.leds[i].zone,...c]));toFile('灯控原始指令',rows)}
- if(k===3)toFile('有LED队列',[['时刻_s','出口','剩余人数','近门人数','近20秒去重人数','服务率_人每秒','出口预计队尾时刻_s','拥堵','暂停人数'],...data.queues]);
- if(k===4)toFile('人员'+(uid+1)+'轨迹',[['时刻_s','组别','人员ID','x_m','y_m','目标','CO_ppm','温度_C','能见度_m','边界估算'],...sides.flatMap((p,i)=>axis.filter(q=>q<p.exits[uid][0]).map(q=>{let v=sample(p,uid,q);return [q,team[i],uid+1,...loc(p,uid,q).map(x=>fixed(x,3)),v.goal?'E'+v.goal:'',fixed(v.co,5),fixed(v.temp,4),fixed(v.vis,4),v.est]}))]);
+ let rows=[['Person_ID','Origin room',...team.flatMap(n=>['Exit','Arrival_s','First_4m_entry_s','CO_dose_ppm_s','Heat_dose_C_s'].map(x=>n+'_'+x))]];
+ data.room.forEach((r,j)=>rows.push([j+1,r,...sides.flatMap(p=>{let v=sample(p,j,END);return ['E'+p.exits[j][2],p.exits[j][0],p.first[j]<0?'':fixed(p.first[j]),fixed(v.dc,5),fixed(v.dh,5)]})]));toFile('Individual_results',rows)}
+ if(k===2){let rows=[['Time_s','LED_ID','Zone','State','Direction','Target exit','Reason','Segment_ETA_s']];for(let [t,row] of data.signals)row.forEach((c,i)=>rows.push([t,data.leds[i].id,data.leds[i].zone,...c]));toFile('LED_commands',rows)}
+ if(k===3)toFile('LED_queues',[['Time_s','Exit','Remaining','Nearby','Unique_people_20s','Service_rate_people_s','Exit_tail_ETA_s','Congestion','Held'],...data.queues]);
+ if(k===4)toFile('People'+(uid+1)+'Track',[['Time_s','Scenario','Person_ID','x_m','y_m','Target','CO_ppm','Temperature_C','Visibility_m','Boundary_estimate'],...sides.flatMap((p,i)=>axis.filter(q=>q<p.exits[uid][0]).map(q=>{let v=sample(p,uid,q);return [q,team[i],uid+1,...loc(p,uid,q).map(x=>fixed(x,3)),v.goal?'E'+v.goal:'',fixed(v.co,5),fixed(v.temp,4),fixed(v.vis,4),v.est]}))]);
  $('dialog').close()
 }
 function setup(){
  $('maps').innerHTML=mapHTML(0)+mapHTML(1);[0,1].forEach(bindMap);
- $('metrics').innerHTML='<section class="card metric">'+cardTitle('flow','累计到达人数',pair)+'<canvas id="trend" class="spark" title="点击跳转，虚线为后续模拟记录"></canvas></section>'+
- '<section class="card metric">'+cardTitle('door','出口分布','<small>点击出口定位 · 人</small>')+'<div id="exits"></div></section>'+
- '<section class="card metric">'+cardTitle('pulse','暴露与风险','<button id="analysisLink">全程对比 ›</button>')+'<div id="risk"></div></section>';
+ $('metrics').innerHTML='<section class="card metric">'+cardTitle('flow','Cumulative arrivals',pair)+'<canvas id="trend" class="spark" title="Click to seek · Dashes show later records"></canvas></section>'+
+ '<section class="card metric">'+cardTitle('door','Exit distribution','<small>Click to locate</small>')+'<div id="exits"></div></section>'+
+ '<section class="card metric">'+cardTitle('pulse','Exposure and risk','<button id="analysisLink">Full results ›</button>')+'<div id="risk"></div></section>';
  $('analysisLink').onclick=()=>switchTab(3);
- $('opts').innerHTML=Object.keys(flags).map((k,i)=>'<label>'+['人员','灯带与箭头','实际门状态','房间编号','4 m 禁行区','近 3 秒运动轨迹'][i]+'<input type="checkbox" id="opt'+k+'" data-opt="'+k+'" '+(flags[k]?'checked':'')+'></label>').join('');
+ $('opts').innerHTML=Object.keys(flags).map((k,i)=>'<label>'+['People','LED strips and arrows','Door state','Room numbers','4 m exclusion zone','Last 3 s of motion'][i]+'<input type="checkbox" id="opt'+k+'" data-opt="'+k+'" '+(flags[k]?'checked':'')+'></label>').join('');
  $('ticks').innerHTML=[0,60,120,180,240,300,360,END].map(n=>'<span style="left:'+100*n/END+'%">'+n+' s</span>').join('');
- $('marks').innerHTML=[[22,'预警'],[74.74,'首次入区'],[DONE,'有 LED 完成'],[END,'无 LED 完成']].map(([at,l])=>'<button data-seek="'+at+'" title="'+fmt(at)+'" style="left:'+100*at/END+'%">'+l+'</button>').join('');
+ $('marks').innerHTML=[[22,'Alert'],[74.74,'First zone entry'],[DONE,'LED finish'],[END,'Baseline finish']].map(([at,l])=>'<button data-seek="'+at+'" title="'+fmt(at)+'" style="left:'+100*at/END+'%">'+l+'</button>').join('');
  $('options').onclick=()=>$('menu').hidden=!$('menu').hidden;
  $('lead').onchange=e=>{lead=+e.target.value;legend();requestDraw()};
  all('[data-opt]').forEach(el=>el.onchange=()=>{flags[el.dataset.opt]=el.checked;legend();requestDraw()});
@@ -485,12 +485,12 @@ function setup(){
  $('time').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
  $('jump').onchange=e=>{if(e.target.value!==''){let at=+e.target.value;e.target.value='';setTime(at);if(at===240.5){uid=803;filterRoom='';switchTab(2)}else if(at===74.74){switchTab(0);setCam(fireX,fireY,3.8)}else if(at===100){switchTab(0);setCam(182,43,2.5)}}};
  $('start').onclick=()=>setTime(0);$('back').onclick=()=>setTime(t-.5);$('step').onclick=()=>setTime(t+.5);$('play').onclick=()=>{hideTip();$('time').blur();play()};
- $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('当前环境不支持全屏，请在浏览器使用 F11')}};
+ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Full screen is unavailable here. Try F11 in your browser.')}};
  $('close').onclick=()=>$('dialog').close();
  $('dialog').onclick=e=>{if(e.target===$('dialog')&&e.clientX<$('dialog').getBoundingClientRect().left)$('dialog').close()};
- $('help').onclick=()=>dialog('查看与核对模拟', '<h3>双组联动</h3><p>同一层、相同起始人群，每组 1,000 人。默认停在第 100 秒。拖动时间轴、输入秒数，或点击累计曲线跳转。曲线实线显示当前进度，虚线是后续存档。空格播放或暂停，方向键前后移动 0.5 秒。滚轮缩放，拖动平移，点击「全层」重置。点击空白处放置测点，Shift 加单击可在有人或灯带处强制取点。门状态图层开启时可点击门线查询两组开关状态。</p><h3>三维剖切</h3><p>按一层 IFC 墙柱和楼梯几何进行正交投影，保留门洞，玻璃、底板和人物为示意。拖动调整方位与俯仰，右键或切换平移工具移动视图。滚轮以光标为中心缩放。环视只改变镜头，播放键单独控制仿真。透明度调到 100% 时隐藏墙面，可单独保留线框。灯带与人员采用透视可见显示，颜色和运动来自原仿真记录。CO、温度和能见度来自水平切片，测点按底面坐标读取。</p><h3>三维烟雾</h3><p>两组分别读取 FDS 的 SOOT DENSITY 三维输出，覆盖地面以上 0 至 4.05 m，共 11 层。烟雾跟随火场前瞻，在相邻存档时刻之间插值，超出记录即隐藏。灰白色体积效果经增强以便观察，不能用亮度判读浓度或安全性。烟雾透明度调至 100% 可完全隐藏，调至 0% 显示最浓效果。人员、灯带和出口在烟雾上方绘制。选择「平面」可关闭地面热图，只看烟雾。</p><h3>图层与时钟</h3><p>橙色人员代表无 LED，青色人员代表有 LED。人员中心位置按 0.1 秒重采样，分辨率 5 mm，帧间插值。人员暴露按 0.5 秒样本积分，末段截到本人到达时刻，均值按各组初始 1,000 人计。近火区域按距火源矩形 4 m 判断，入区人数使用 0.02 秒原轨迹去重。</p><p>火场为各组 6.6175 m 标高的 FDS 切片，按不晚于指定时间取帧。前瞻仅移动火场取帧时刻，不移动人员、门或灯具。颜色标尺端点外饱和，空白区域可能无有效网格。测点从压缩显示层读取，分辨率为 CO 0.1 ppm、温度 0.25 °C、能见度 0.125 m，范围外显示上下界。人员暴露使用独立采样记录。门开启为蓝色，关闭为橙色。各组烟场结束后停止着色。</p><h3>灯控与疏散</h3><p>第 22 秒预警，25 秒人员起步。之后每 0.5 秒复核，99 段灯带的颜色与方向在疏散期保持稳定，队列和通过时刻持续更新。箭头移动表示通行方向。人员到达楼梯入口计为完成。有 LED 组 283.70 秒结束后仅保留禁行红灯。</p><h3>使用边界</h3><p>离线数字孪生回放，未连接实时传感器或实体设备。有 LED 组同时使用预报、集中分流和限流。CO 20 ppm、温度 60 °C、能见度 3 m 为本研究筛查参数。回放用于研究分析，不用于现场指挥。</p>');
- $('export').onclick=()=>dialog('导出数据','<p style="margin-top:12px">CSV 文件采用 UTF-8 编码。全程数据不受当前回放时刻影响。</p>'+[
- ['双组疏散时序','每 0.5 秒的到达、在场、入区与人均暴露'],['逐人全程对照','1,000 人的到达、入区和累计暴露'],['灯控指令','519 帧 · 99 段 · 51,381 条原始指令'],['有 LED 出口队列','实际通行率估计、队尾与暂缓人数'],['人员 #'+(uid+1)+' 的两组轨迹','每 0.5 秒的位置与环境采样']].map(([a,b],i)=>'<button class="download" data-download="'+i+'">'+ico('download')+'<div><strong>'+a+'</strong><small>'+b+'</small></div></button>').join(''));
+ $('help').onclick=()=>dialog('Simulation guide', '<h3>Comparing the runs</h3><p>Both runs start with the same 1,000 people on the same floor. Drag the timeline, enter a time or click the arrivals curve. Solid lines show elapsed time, dashes show later records. Space toggles playback. Arrow keys step by 0.5 s. Scroll to zoom, drag to pan and use Fit floor to reset. Click an empty area for a probe or Shift-click over a person or LED. With doors visible, select a door to compare its state.</p><h3>3D cutaway</h3><p>The orthographic view uses IFC walls, columns, stairs and door openings. Glass, floors and people are schematic. Drag to orbit, right-drag to pan and scroll to zoom around the pointer. Tour moves the camera independently of playback. Set wall transparency to 100% to leave only the wireframe. People and LEDs stay visible through walls. Floor probes read CO, temperature and visibility from horizontal slices.</p><h3>3D smoke</h3><p>Each run uses its own FDS SOOT DENSITY volume with 11 levels from 0 to 4.05 m. Smoke follows the fire look-ahead and interpolates between frames. It disappears outside the record. Brightness is enhanced for display and cannot measure concentration or safety. Set transparency to 100% to hide smoke or 0% for maximum opacity. People, LEDs and exits appear above the smoke. Plan hides the heatmap.</p><h3>Layers and timing</h3><p>Orange marks people without LEDs and cyan marks people with LEDs. Positions use 0.1 s samples at 5 mm resolution with interpolation. Exposure integrates 0.5 s samples up to each arrival. Means cover all 1,000 people per run. Zone entry counts unique people within 4 m of the fire rectangle using the original 0.02 s tracks.</p><p>Each run uses the latest FDS slice at or before the requested time at elevation 6.6175 m. Look-ahead shifts fire data only. Colors saturate at the scale limits. Blank areas may lack valid cells. Probes read compressed layers at 0.1 ppm CO, 0.25 °C and 0.125 m resolution. Values outside the range show bounds. Individual exposure uses separate samples. Blue doors are open and orange doors are closed. Coloring stops at the end of each fire record.</p><h3>LED control and evacuation</h3><p>The alert starts at 22 s and people start moving at 25 s. The original controller reviews conditions every 0.5 s. The 99 LED states and directions stay fixed during evacuation while queues and estimates update. Arrows show travel direction. Arrival at a stair entrance completes the trip. Only red lights remain after 283.70 s in the LED run.</p><h3>Scope</h3><p>This offline simulation has no live sensors or hardware. The LED run combines forecasts, central routing and flow control. The project uses screening levels of 20 ppm CO, 60 °C and 3 m visibility. For research only, not incident command.</p>');
+ $('export').onclick=()=>dialog('Export data','<p style="margin-top:12px">CSV files use UTF-8. Full records do not depend on the current replay time.</p>'+[
+ ['Both runs over time','Arrivals, remaining people, zone entries and average exposure every 0.5 s'],['Individual_results','Arrivals, zone entries and cumulative exposure for 1,000 people'],['LED commands','519 frames · 99 segments · 51,381 recorded commands'],['Exit queues with LEDs','Estimated throughput, queue tails and holds'],['Person #'+(uid+1)+' in both runs','Position and environmental samples every 0.5 s']].map(([a,b],i)=>'<button class="download" data-download="'+i+'">'+ico('download')+'<div><strong>'+a+'</strong><small>'+b+'</small></div></button>').join(''));
  document.addEventListener('keydown',e=>{
  if($('dialog').open||!ready||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
  if(e.key==='Escape'){$('menu').hidden=true;hideTip();expanded=-1;mapLayout()}
@@ -503,9 +503,9 @@ function setup(){
 async function boot(){
  try{
  setup();await Promise.all(sides.map(initSide));
- $('loadtext').textContent='正在对齐火场与灯控时钟';
+ $('loadtext').textContent='Synchronizing fire and LED records';
  await Promise.all(sides.map(p=>{fieldLoad(p,0);return p.cache.get(0)}));
  await startDispatch();lab.mount();ready=true;render();$('loading').hidden=true
- }catch(e){console.error(e);$('loadtext').textContent='数据读取失败，请用新版 Chrome 或 Edge 打开本地文件';pick('.spinner').hidden=true}
+ }catch(e){console.error(e);$('loadtext').textContent='Could not load the data. Open this local file in a recent version of Chrome or Edge.';pick('.spinner').hidden=true}
 }
 /*SCENE*/

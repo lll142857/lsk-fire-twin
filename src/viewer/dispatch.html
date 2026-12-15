@@ -1,30 +1,30 @@
 <div id="ops">
 <div class="ophead">
- <div class="opbrand"><svg width="38" height="42" viewBox="0 0 38 42" fill="none"><path d="M2 10 19 1 36 10 19 19Z" stroke="#60fae2" stroke-width="3"/><path d="M2 18 19 27 36 18M2 26 19 35 36 26" stroke="#36b4d2" stroke-width="3.7"/></svg><div>楼宇消防数字孪生<small>LSK　 /　 FIRE &amp; EVACUATION</small></div></div>
- <div class="opnav"><button id="buildingBtn">整楼监测</button><button id="floorBtn">1F 疏散联动</button><button id="networkBtn">传感网络 <span id="sensorBadge"></span></button><button id="adviceBtn">灯控推演</button><button id="reviewBtn">双组复盘 ↗</button></div>
- <div class="opactions"><span>离线仿真</span><button id="opHelp" aria-label="演示说明"></button><button id="opFull" aria-label="全屏"></button></div>
+ <div class="opbrand"><svg width="38" height="42" viewBox="0 0 38 42" fill="none"><path d="M2 10 19 1 36 10 19 19Z" stroke="#60fae2" stroke-width="3"/><path d="M2 18 19 27 36 18M2 26 19 35 36 26" stroke="#36b4d2" stroke-width="3.7"/></svg><div>Fire Safety Digital Twin<small>LSK / FIRE &amp; EVACUATION</small></div></div>
+ <div class="opnav"><button id="buildingBtn">Building</button><button id="floorBtn">1F Evacuation</button><button id="networkBtn">Sensors <span id="sensorBadge"></span></button><button id="adviceBtn">LED Advisor</button><button id="reviewBtn">Compare runs ↗</button></div>
+ <div class="opactions"><span>Offline simulation</span><button id="opHelp" aria-label="About this demo"></button><button id="opFull" aria-label="Full screen"></button></div>
 </div>
 <div class="opbody">
  <section id="theatre">
   <div id="stage"><canvas id="ground3"></canvas><canvas id="facade"></canvas><canvas id="live"></canvas><canvas id="marks3"></canvas></div>
-  <div id="location"><small id="locTag">LSK　/　建筑模型</small><strong id="viewName">整楼总览</strong></div>
-  <div class="opTools"><button id="startAuto">自动联动</button><button id="home3" title="复位视角"></button><button id="zoomIn" title="放大"></button><button id="zoomOut" title="缩小"></button></div>
-  <div id="floorTools" hidden><div id="opDimension" role="group" aria-label="一层视角"><button id="opSolid" aria-pressed="true">3D</button><button id="opPlan" aria-pressed="false">平面</button></div><select id="quickView" aria-label="定位区域"><option value="iso">一层全景</option><option value="flame">火源连廊</option><option value="hall">东侧灯带</option><option value="gate">E4 门区</option><option value="free" disabled>当前视角</option></select><label><input type="checkbox" id="clouds" checked>烟雾</label><label id="fadeControl">透明度<input type="range" id="fadeCloud" min="0" max="100" value="60"><span id="opacityOp">60%</span></label></div>
+  <div id="location"><small id="locTag">LSK / BIM</small><strong id="viewName">Building overview</strong></div>
+  <div class="opTools"><button id="startAuto">Auto tour</button><button id="home3" title="Reset view"></button><button id="zoomIn" title="Zoom in"></button><button id="zoomOut" title="Zoom out"></button></div>
+  <div id="floorTools" hidden><div id="opDimension" role="group" aria-label="Floor 1 view"><button id="opSolid" aria-pressed="true">3D</button><button id="opPlan" aria-pressed="false">Plan</button></div><select id="quickView" aria-label="View area"><option value="iso">Full floor</option><option value="flame">Fire corridor</option><option value="hall">East corridor</option><option value="gate">E4 doorway</option><option value="free" disabled>Custom view</option></select><label><input type="checkbox" id="clouds" checked>Smoke</label><label id="fadeControl">Transparency<input type="range" id="fadeCloud" min="0" max="100" value="60"><span id="opacityOp">60%</span></label></div>
   <div id="sceneNote"></div><div id="opLegend"></div><div id="pinTip" hidden></div>
  </section>
  <!--SENSOR_PANEL-->
  <!--ADVICE_PANEL-->
  <aside id="rail">
-  <div class="opcard" id="incident"><div class="opline"><b id="statusTitle"></b><em id="eventClock"></em></div><div id="statusDesc"></div><div id="sequence"><span>起火</span><span title="预设预警 22 s">预警</span><span>疏散</span><span>到达</span></div></div>
-  <div class="opcard"><div class="opline"><b id="sensorHeading">火场监测</b><small id="envClock"></small></div><div id="env"></div><div class="subtle" id="envDesc">1003 北侧连廊　·　火源周边 4 m</div><button id="netSummary"></button></div>
-  <div class="opcard"><div class="opline"><b>LED 灯带</b><small id="cmdTime"></small></div><div id="lampStats"></div><div class="opline" id="lampTools"><select id="opLamp" aria-label="选择灯带"></select><button id="opLocate">定位</button><button id="opInspect">决策详情 ↗</button></div><div id="opReason"></div><button id="advOpen">传感 → 预测 → 灯控推演 <span>›</span></button></div>
-  <div class="opcard" id="flowcard"><div class="opline"><b>一层疏散</b><small>到达楼梯入口</small></div><div id="reached"></div><div id="flowbar"><div></div></div><div id="queueHead"><span>出口</span><span>已到达</span><span>近门人数</span><span>预计队尾</span></div><div id="opExits"></div></div>
+  <div class="opcard" id="incident"><div class="opline"><b id="statusTitle"></b><em id="eventClock"></em></div><div id="statusDesc"></div><div id="sequence"><span>Ignition</span><span title="Scheduled alert at 22 s">Alert</span><span>Evacuation</span><span>Arrival</span></div></div>
+  <div class="opcard"><div class="opline"><b id="sensorHeading">Fire conditions</b><small id="envClock"></small></div><div id="env"></div><div class="subtle" id="envDesc">North of 1003 · Within 4 m of the fire</div><button id="netSummary"></button></div>
+  <div class="opcard"><div class="opline"><b>LED strips</b><small id="cmdTime"></small></div><div id="lampStats"></div><div class="opline" id="lampTools"><select id="opLamp" aria-label="Select LED strip"></select><button id="opLocate">Locate</button><button id="opInspect">Details ↗</button></div><div id="opReason"></div><button id="advOpen">Sensors → Forecast → LED Advisor <span>›</span></button></div>
+  <div class="opcard" id="flowcard"><div class="opline"><b>1F evacuation</b><small>At stair entrances</small></div><div id="reached"></div><div id="flowbar"><div></div></div><div id="queueHead"><span>Exit</span><span>Arrived</span><span>Nearby</span><span>Tail ETA</span></div><div id="opExits"></div></div>
  </aside>
 </div>
 <div class="opfoot">
- <div class="optransport"><button id="replay" title="从整楼重新演示" aria-label="重新演示"></button><button id="opPlay" aria-label="播放或暂停"></button><select id="opSpeed" aria-label="演示倍速"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select></div>
+ <div class="optransport"><button id="replay" title="Replay from the building view" aria-label="Restart"></button><button id="opPlay" aria-label="Play or pause"></button><select id="opSpeed" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select></div>
  <div id="opTime"></div>
- <div id="runway"><div id="eventMarks"></div><input type="range" id="elapsed" aria-label="事件经过时间" min="0" max="283.7" step=".01" value="0"></div>
- <button id="alarmNow">跳至预警</button>
+ <div id="runway"><div id="eventMarks"></div><input type="range" id="elapsed" aria-label="Elapsed time" min="0" max="283.7" step=".01" value="0"></div>
+ <button id="alarmNow">Jump to alert</button>
 </div>
 </div>

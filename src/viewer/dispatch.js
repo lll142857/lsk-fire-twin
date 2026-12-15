@@ -31,7 +31,7 @@ function alarmTag(c,m,w,h,alpha,cut){
  c.shadowBlur=14;c.shadowColor='#ff6334';c.fillStyle='#ff693a';c.beginPath();c.arc(x,y,7,0,2*Math.PI);c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();
  let xx=clamp(x+52,10,w-159),yy=clamp(y-121,62,h-80);
  c.shadowBlur=0;c.strokeStyle='#ffac78';c.beginPath();c.moveTo(x,y-8);c.lineTo(x,yy+39);c.lineTo(xx,yy+18);c.stroke();
- c.fillStyle='#371f22f5';c.beginPath();c.roundRect(xx,yy,148,37,7);c.fill();c.stroke();c.fillStyle='#ffcb9f';c.font='bold 13px "Microsoft YaHei"';c.fillText('1F   ·   1003 北侧连廊',xx+11,yy+23);c.restore()
+ c.fillStyle='#371f22f5';c.beginPath();c.roundRect(xx,yy,148,37,7);c.fill();c.stroke();c.fillStyle='#ffcb9f';c.font='bold 13px "Microsoft YaHei"';c.fillText('1F · N of 1003',xx+11,yy+23);c.restore()
 }
 
 const planAt=68;
@@ -114,10 +114,10 @@ function dispatchRender(){
  $('floorTools').hidden=!showFloor;
  $('startAuto').classList.toggle('active',auto);$('buildingBtn').classList.toggle('active',!showFloor);$('floorBtn').classList.toggle('active',showFloor);
  writeOp('locTag',showFloor?'LSK   /   1F   ·   +5.20 m':'LSK   /   BIM   ·   GF — 7F / RF');
- writeOp('viewName',showFloor?(auto&&t<52?'1003 北侧连廊':highlightLamp?data.leds[selected].id:opFlat?'一层疏散平面图':'一层疏散态势'):alarm?'1F 火警定位':'整楼总览');
- writeOp('sceneNote',showFloor?$('stamp1').textContent+(mode===0?'  ·  CO 切片':''):'IFC 建筑模型　·　仿真范围 1F');
- opHTML('opLegend',showFloor?'<i style="background:#5ff49b"></i>通行<i style="background:#ff6068"></i>禁行<i style="background:#54ece4"></i>人员':'<i style="background:'+(alarm?'#ff8153':'#47ebd9')+'"></i>1F　标高 +5.20 m');
- if(overlayProjection&&!showFloor)writeOp('viewName','整楼透视'+' · 1F');
+ writeOp('viewName',showFloor?(auto&&t<52?'North of 1003':highlightLamp?data.leds[selected].id:opFlat?'1F evacuation plan':'1F evacuation'):alarm?'1F fire location':'Building overview');
+ writeOp('sceneNote',showFloor?$('stamp1').textContent+(mode===0?' · CO slice':''):'IFC model · Simulation on 1F only');
+ opHTML('opLegend',showFloor?'<i style="background:#5ff49b"></i>Go<i style="background:#ff6068"></i>Stop<i style="background:#54ece4"></i>People':'<i style="background:'+(alarm?'#ff8153':'#47ebd9')+'"></i>1F elevation +5.20 m');
+ if(overlayProjection&&!showFloor)writeOp('viewName','Building cutaway'+' · 1F');
  opPanel();renderAccess(ctx,w,h);refreshDoorTip();renderSensors(ctx,w,h);
  if(lab.active)lab.draw(ctx);
  if(advising){renderAdvice(ctx,w,h);renderAdviceSensors(ctx,w,h)}
@@ -126,7 +126,7 @@ const monitor=__MONITOR__;
 let signedAt=null;
 function lampList(state){
  const records=data.leds.map((l,i)=>({l,i,s:signal(i)})).filter(r=>r.s[0]===state);
- dialog('1F · '+['熄灭','通行','禁行'][state]+'灯段　'+records.length+' 段','<p>仿真时刻 '+fixed(t,1)+' s　·　点选灯段定位到一层</p><div class="lampList">'+(records.length?records.map(({l,i,s})=>'<button data-track="'+i+'"><b>'+l.id+'</b><span>'+label(s)+(s[2]?' → '+s[2]:'')+'</span><small>'+reasons[s[3]]+'</small></button>').join(''):'本时刻无此状态的灯段')+'</div>');
+ dialog('1F · '+['Off','Go','Stop'][state]+' LEDs · '+records.length+' total','<p>Simulation time '+fixed(t,1)+' s · Select a segment to locate it on floor 1</p><div class="lampList">'+(records.length?records.map(({l,i,s})=>'<button data-track="'+i+'"><b>'+l.id+'</b><span>'+label(s)+(s[2]?' → '+s[2]:'')+'</span><small>'+reasons[s[3]]+'</small></button>').join(''):'No segments in this state')+'</div>');
  all('[data-track]').forEach(b=>b.onclick=()=>{$('dialog').close();locateOpLamp(+b.dataset.track,true)})
 }
 function opPanel(){
@@ -136,21 +136,21 @@ function opPanel(){
  if(t<22)signedAt=null;
  $('ackFire').hidden=t<22;
  $('ackFire').disabled=signedAt!==null&&signedAt<=t;
- writeOp('ackFire',$('ackFire').disabled?fixed(signedAt,1)+' s 已签收':'签收预警');
- writeOp('statusTitle',['火情监测中','1F 火警预警','1F 疏散进行中','本层疏散完成'][phase]);
+ writeOp('ackFire',$('ackFire').disabled?fixed(signedAt,1)+' s acknowledged':'Acknowledge');
+ writeOp('statusTitle',['Monitoring','1F fire alert','1F evacuation','Floor evacuated'][phase]);
  writeOp('eventClock','T + '+fixed(t,1)+' s');
- writeOp('statusDesc',phase===0?'1F · 起火后 '+fixed(t,1)+' s　预警前监测':phase===3?'全部 1,000 人已到达楼梯入口':'1003 北侧连廊　·　灯控策略已启用');
+ writeOp('statusDesc',phase===0?'1F · '+fixed(t,1)+' s since ignition · Monitoring':phase===3?'All 1,000 people reached the stairs':'North of 1003 · LED control active');
  all('#sequence span').forEach((x,i)=>x.classList.toggle('past',i<=phase));
  writeOp('envClock','FDS  '+fixed(p.times[k])+' s');
  if(overviewState!==k){
-  opHTML('env',monitor[k].map((v,i)=>'<div>'+['最高 CO','最高温度','最低能见度'][i]+'<b>'+fixed(v,1)+'<small>'+['ppm','°C','m'][i]+'</small></b></div>').join(''));overviewState=k
+  opHTML('env',monitor[k].map((v,i)=>'<div>'+['Peak CO','Peak temp','Min. visibility'][i]+'<b>'+fixed(v,1)+'<small>'+['ppm','°C','m'][i]+'</small></b></div>').join(''));overviewState=k
  }
  let counts=[0,0,0];for(let i=0;i<data.leds.length;i++)counts[signal(i)[0]]++;
- opHTML('lampStats',[1,2,0].map(a=>'<button data-state="'+a+'" title="按灯色查看灯段"><b style="color:'+['#96aec5','#53eda5','#ff7e75'][a]+'">'+counts[a]+'</b>'+['熄灭','通行','禁行'][a]+'</button>').join(''));
- writeOp('cmdTime',j<0?(phase===3?'结束状态':'99 段 · 待预警'):'指令 '+fixed(data.signals[j][0],1)+' s');
+ opHTML('lampStats',[1,2,0].map(a=>'<button data-state="'+a+'" title="View segments by state"><b style="color:'+['#96aec5','#53eda5','#ff7e75'][a]+'">'+counts[a]+'</b>'+['Off','Go','Stop'][a]+'</button>').join(''));
+ writeOp('cmdTime',j<0?(phase===3?'Final state':'99 segments · Standby'):'Command '+fixed(data.signals[j][0],1)+' s');
  const sig=signal(selected);
  writeOp('opReason',label(sig)+' · '+reasons[sig[3]]+(sig[2]?' → '+sig[2]:''));
- opHTML('reached','<span><b>'+n.toLocaleString('en-US')+'</b> / 1,000 人</span><span>在场 '+(1000-n)+' 人</span><strong>'+fixed(n/10,1)+'%</strong>');
+ opHTML('reached','<span><b>'+n.toLocaleString('en-US')+'</b>  / 1,000</span><span>Remaining: '+(1000-n)+' people</span><strong>'+fixed(n/10,1)+'%</strong>');
  pick('#flowbar div').style.width=n/10+'%';
  E.forEach((e,i)=>{
   let q=j>=0?data.queues[j*4+i]:null,button=$('op'+e);
@@ -203,9 +203,9 @@ function locateOpLamp(i,focus){
  if(focus){const {a,b}=data.leds[i];azimuth=-16;elevation=49;setCam((a[0]+b[0])/2,(a[1]+b[1])/2,3.85)}requestDraw()
 }
 async function startDispatch(){
- $('loadtext').textContent='正在装配整楼 BIM 与一层联算记录';
+ $('loadtext').textContent='Loading building BIM and floor 1 records';
  await Promise.all([loadTower(),setupSensors(),setupOverlay()]);setupAdvice();
- $('statusDesc').outerHTML='<div class="opline"><div id="statusDesc"></div><button id="ackFire" hidden title="演示签收，不影响灯控">签收预警</button></div>';
+ $('statusDesc').outerHTML='<div class="opline"><div id="statusDesc"></div><button id="ackFire" hidden title="Demo only. No change to LED commands.">Acknowledge</button></div>';
  $('ackFire').onclick=()=>{signedAt=t;requestDraw()};
  $('lampStats').onclick=e=>{let b=e.target.closest('[data-state]');if(b)lampList(+b.dataset.state)};
  t=0;mode=0;selected=0;
@@ -224,10 +224,10 @@ async function startDispatch(){
  $('quickView').onchange=e=>{sceneMode='floor';highlightLamp=false;preset3(e.target.value)};
  $('home3').onclick=()=>opScene(showFloor?'floor':'tower');
  $('opFull').onclick=()=>$('full').click();
- $('opHelp').onclick=()=>dialog('整楼火警联动演示','<h3>离线仿真</h3><p>整楼来自 LSKfull.ifc，标高按模型相对坐标显示。仅一层接入已有 FDS、人员和灯带记录。火警与灯控为演练数据，未连接真实探测器或控制器。</p><h3>自动联动</h3><p>从起火开始，22 秒预警，25 秒人员开始行动。自动剖开上层，定位到 1003 北侧连廊后回到一层三维全景，68 秒自动切换为平面图。点击「3D」或「平面」可固定视角，平面图中拖动可平移。点击重播可重演全程，空格暂停，选择 1× 可按原时间播放。手动切换或拖动会接管镜头，点击自动联动恢复。</p><h3>值守与复盘</h3><p>拖动旋转，右键平移，滚轮缩放。点选灯段或下拉定位，决策详情可查看方向、禁行原因及预计队尾。队尾是预计通过时刻。双组复盘可核对无 LED 对照组与逐人轨迹。</p><p>环境数据为距火源中心 4 m 内有效切片格点的极值，各指标可来自不同格点。监测面板使用原始切片，距一层地面约 1.42 m。点击 LED 数量可按状态查找灯段，签收仅在本次演示中记录，不改变任何控制指令。地面热图为 CO，灰白烟雾按 FDS 三维烟炱数据渲染。其他楼层仅展示建筑几何。人员到达本层楼梯入口即计为完成。</p>');
- $('eventMarks').innerHTML=[[0,'起火'],[22,'预警'],[planAt,'平面图'],[100,'100 s'],[180,'180 s'],[240,'240 s'],[DONE,'完成']].map(([a,l])=>'<button data-at="'+a+'" style="left:'+100*a/DONE+'%">'+l+'</button>').join('');
+ $('opHelp').onclick=()=>dialog('Building fire simulation','<h3>Offline simulation</h3><p>The building uses LSKfull.ifc with model-relative elevations. Only floor 1 has FDS, crowd and LED data. The simulation does not connect to real detectors or controllers.</p><h3>Auto tour</h3><p>The alert starts at 22 s and movement begins at 25 s. The camera reveals floor 1, focuses north of room 1003, returns to the 3D floor and switches to plan at 68 s. Choose 3D or Plan to lock the view. Drag to pan in plan. Restart replays the full sequence. Space pauses and 1× plays in real time. Manual controls override the camera. Select Auto tour to resume.</p><h3>Monitoring and review</h3><p>Drag to rotate, right-drag to pan and scroll to zoom. Select a segment on the map or in the list. Details shows the direction, block reason and predicted queue clearance time. Compare runs shows both scenarios and individual tracks.</p><p>The panel reports extremes from valid slice cells within 4 m of the fire center. Different cells can supply different values. The FDS slice is about 1.42 m above the floor. Select an LED count to filter by state. Acknowledging the alert does not change commands. The ground map shows CO and smoke uses 3D soot data. Other floors show geometry only. Reaching the stair entrance completes the trip.</p>');
+ $('eventMarks').innerHTML=[[0,'Ignition'],[22,'Alert'],[planAt,'Plan'],[100,'100 s'],[180,'180 s'],[240,'240 s'],[DONE,'Finish']].map(([a,l])=>'<button data-at="'+a+'" style="left:'+100*a/DONE+'%">'+l+'</button>').join('');
  all('#eventMarks button').forEach(b=>b.onclick=()=>opSeek(b.dataset.at));
- $('opExits').innerHTML=E.map(e=>'<button id="op'+e+'" title="定位 '+e+'"></button>').join('');
+ $('opExits').innerHTML=E.map(e=>'<button id="op'+e+'" title="Locate '+e+'"></button>').join('');
  E.forEach(e=>$('op'+e).onclick=()=>{opScene('floor');focusExit(e);$('quickView').value='free'});
  const el=$('stage');let drag;
  function manual(){

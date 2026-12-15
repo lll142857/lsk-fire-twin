@@ -19,6 +19,9 @@ async function verify(browser, file) {
   p.setDefaultTimeout(12000);
   await p.goto(pathToFileURL(path.resolve('dist',file)).href);
   await p.waitForSelector('#loading',{state:'hidden'});
+  assert.equal(await p.getAttribute('html','lang'), 'en');
+  assert.equal(await read('labBtn'), 'Control room');
+  assert.equal(await p.evaluate(()=>stations.some(s=>/\p{Script=Han}/u.test(s.name+s.kind))), false);
   assert.deepEqual(await p.evaluate(()=>[stations.length,doorIDs.length,data.leds.length,
     sides.map(s=>s.events.length),sides.map(s=>s.end)]),[204,110,99,[1000,1000],[444.08,283.7]]);
   const phaseTimes=[[0,'IDLE'],[22,'DETECTION'],[22.5,'RECOGNITION'],[23,'RESPONSE'],
