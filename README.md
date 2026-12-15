@@ -1,6 +1,6 @@
 # LSK Fire Twin
 
-[Open the English demo](https://lll142857.github.io/lsk-fire-twin/en.html) · [Download the F01 data](https://github.com/lll142857/lsk-fire-twin/releases/tag/f01-data-v1) · [Architecture and data format](docs/architecture.md)
+[Open the English demo](https://lll142857.github.io/lsk-fire-twin/en.html) · [FDS–JuPedSim source](simulation/) · [Download the F01 data](https://github.com/lll142857/lsk-fire-twin/releases/tag/f01-data-v1) · [Architecture and data format](docs/architecture.md)
 
 This digital twin replays a fire on Floor 1 of the LSK building. The floor plan combines IFC geometry, Fire Dynamics Simulator (FDS) output, pedestrian trajectories and virtual sensor readings. The full building provides spatial context. Fire and evacuation calculations cover Floor 1 only.
 
@@ -30,6 +30,17 @@ All three runs use the same F01 ignition location and 1,000 occupants. Times are
 D4 used the D3 fire field and the later part of A to plan exit assignments. The browser uses archived D4 sensor readings up to the selected time. Changing a recommendation leaves the recorded trajectories, smoke fields, doors and arrival statistics unchanged. Evaluating a new policy requires another coupled simulation.
 
 **Research use only.** All devices and acknowledgments are simulated. The demo has no connection to building systems and cannot provide emergency instructions or establish code compliance.
+
+## FDS–JuPedSim simulation
+
+The [simulation guide](simulation/README.md) explains how to reproduce the door audit and the comparison of 1,000 occupants from the release archives. These checks run in Python without starting FDS.
+
+| Question | Source |
+| --- | --- |
+| How does an occupant select a stair in A? | [Baseline simulation](simulation/A/run_pilot.py) and [Dijkstra routing](simulation/A/route_planner.py) |
+| How does the simulation exchange door requests and fire conditions? | [D4 coupling loop](simulation/D4/simulate.py), [FDS interface](simulation/D4/bridge.py) and [door passage rules](simulation/D4/motion.py) |
+| How does D4 assign exits and set LED directions? | [Forecast](simulation/D4/reforecast.py), [weighted graph](simulation/D4/graph.py) and [LED controller](simulation/D4/routing.py) |
+| How were the report results checked? | [Door audit](simulation/D4/verify.py) and [paired comparison](simulation/D4/evaluate.py) |
 
 ## Simulation data
 
@@ -65,6 +76,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 | `src/gateway.js` | Virtual device readings, alarm phases, command overrides and acknowledgments |
 | `src/viewer/` | Floor and building views, smoke rendering, sensor plots and route calculations |
 | `data/` | Derived geometry, packed simulation frames and run summaries |
+| [`simulation/`](simulation/) | Python source for the F01 coupled runs and the analysis of recorded results |
 | `scripts/` | Offline build, Pages packaging and optional archive import |
 | `tests/browser.cjs` | Offline browser tests for both entry points |
 
